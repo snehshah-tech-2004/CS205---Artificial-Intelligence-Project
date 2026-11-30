@@ -12,6 +12,8 @@ export function loadData() {
         waterEntries: data.waterEntries || [],
         waterGoal: data.waterGoal || 2000,
         exerciseEntries: data.exerciseEntries || [],
+        mealEntries: data.mealEntries || [],
+        calorieGoal: data.calorieGoal || 2000,
       }
     }
   } catch (error) {
@@ -23,6 +25,8 @@ export function loadData() {
     waterEntries: [],
     waterGoal: 2000,
     exerciseEntries: [],
+    mealEntries: [],
+    calorieGoal: 2000,
   }
 }
 
