@@ -11,6 +11,7 @@ export function loadData() {
         sleepEntries: data.sleepEntries || [],
         waterEntries: data.waterEntries || [],
         waterGoal: data.waterGoal || 2000,
+        exerciseEntries: data.exerciseEntries || [],
       }
     }
   } catch (error) {
@@ -21,6 +22,7 @@ export function loadData() {
     sleepEntries: [],
     waterEntries: [],
     waterGoal: 2000,
+    exerciseEntries: [],
   }
 }
 

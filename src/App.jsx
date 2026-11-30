@@ -7,6 +7,8 @@ import SleepTracker from './modules/SleepTracker'
 import SleepWeeklyGraph from './components/SleepWeeklyGraph'
 import WaterTracker from './modules/WaterTracker'
 import WaterWeeklyGraph from './components/WaterWeeklyGraph'
+import ExerciseTracker from './modules/ExerciseTracker'
+import ExerciseWeeklyGraph from './components/ExerciseWeeklyGraph'
 import HistoryView from './components/HistoryView'
 import FileManager from './components/FileManager'
 
@@ -98,6 +100,8 @@ function App() {
                 <SleepWeeklyGraph />
                 <WaterTracker />
                 <WaterWeeklyGraph />
+                <ExerciseTracker />
+                <ExerciseWeeklyGraph />
               </div>
             </div>
           )}
