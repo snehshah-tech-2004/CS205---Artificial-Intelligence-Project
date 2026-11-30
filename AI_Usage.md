@@ -12,3 +12,4 @@
 - Medication tracker + browser notifications: generated with Claude (chat). Daily dose checklist, validation, reminders via the Notification API. Limitation: reminders only fire while the tab is open (no service worker or backend).
 - Journal notes: generated with Claude (chat). Optional 500-char note on mood entries, edit/add note later, rendered as plain text (no HTML injection).
 - History notes: generated with Claude (chat). Notes shown and editable in History tab.
+- Analytics (stats, streaks, daily goals, mood trend with range selector): generated with Claude (chat). Read-only over existing data; long ranges group by month; skips malformed imported entries.
