@@ -1,8 +1,12 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 
+const NOTE_MAX = 500
+
 function HistoryView() {
-  const { moodEntries, deleteMoodEntry } = useHealthData()
+  const { moodEntries, deleteMoodEntry, updateMoodEntry } = useHealthData()
+  const [editingId, setEditingId] = useState(null)
+  const [editText, setEditText] = useState('')
 
   const sortedEntries = useMemo(() => {
     return [...moodEntries].sort((a, b) => b.id - a.id)
@@ -18,6 +22,16 @@ function HistoryView() {
     })
     return grouped
   }, [sortedEntries])
+
+  const startEdit = (entry) => {
+    setEditingId(entry.id)
+    setEditText(entry.note || '')
+  }
+
+  const saveEdit = (id) => {
+    updateMoodEntry(id, { note: editText.trim() })
+    setEditingId(null)
+  }
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
@@ -38,27 +52,70 @@ function HistoryView() {
                   {entries.map((entry) => (
                     <div
                       key={entry.id}
-                      className="flex flex-col gap-2 sm:flex-row sm:justify-between sm:items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
+                      className="flex flex-col gap-2 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
                     >
-                      <div className="flex-1 min-w-0">
-                        <span className="font-medium text-gray-800 dark:text-gray-100">
-                          Mood: {entry.mood}
-                        </span>
-                        <span className="text-gray-500 dark:text-gray-300 text-sm sm:ml-2 block sm:inline">
-                          • {entry.time}
-                        </span>
+                      <div className="flex flex-col gap-2 sm:flex-row sm:justify-between sm:items-center">
+                        <div className="flex-1 min-w-0">
+                          <span className="font-medium text-gray-800 dark:text-gray-100">
+                            Mood: {entry.mood}
+                          </span>
+                          <span className="text-gray-500 dark:text-gray-300 text-sm sm:ml-2 block sm:inline">
+                            • {entry.time}
+                          </span>
+                        </div>
+                        <div className="flex gap-1 self-start sm:self-auto">
+                          <button
+                            onClick={() => startEdit(entry)}
+                            className="min-h-[44px] text-indigo-600 hover:text-indigo-800 dark:text-indigo-300 dark:hover:text-indigo-200 font-medium text-sm px-3 py-2 rounded hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition-colors"
+                          >
+                            {entry.note ? 'Edit note' : 'Add note'}
+                          </button>
+                          <button
+                            onClick={() => {
+                              if (window.confirm('Delete this mood entry?')) {
+                                deleteMoodEntry(entry.id)
+                              }
+                            }}
+                            className="min-h-[44px] text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 font-medium text-sm px-3 py-2 rounded hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors"
+                            title="Delete this entry"
+                          >
+                            Delete
+                          </button>
+                        </div>
                       </div>
-                      <button
-                        onClick={() => {
-                          if (window.confirm('Delete this mood entry?')) {
-                            deleteMoodEntry(entry.id)
-                          }
-                        }}
-                        className="self-start sm:self-auto min-h-[44px] text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 font-medium text-sm sm:ml-4 px-3 py-2 rounded hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors"
-                        title="Delete this entry"
-                      >
-                        Delete
-                      </button>
+
+                      {editingId === entry.id ? (
+                        <div>
+                          <textarea
+                            value={editText}
+                            onChange={(e) => setEditText(e.target.value)}
+                            maxLength={NOTE_MAX}
+                            rows={3}
+                            aria-label="Edit note"
+                            className="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-gray-800 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                          />
+                          <div className="flex gap-2 mt-2">
+                            <button
+                              onClick={() => saveEdit(entry.id)}
+                              className="min-h-[44px] px-4 rounded-lg font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition-colors"
+                            >
+                              Save
+                            </button>
+                            <button
+                              onClick={() => setEditingId(null)}
+                              className="min-h-[44px] px-4 rounded-lg font-medium border border-gray-300 text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-600 transition-colors"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        entry.note && (
+                          <p className="text-sm text-gray-700 dark:text-gray-200 whitespace-pre-wrap break-words">
+                            {entry.note}
+                          </p>
+                        )
+                      )}
                     </div>
                   ))}
                 </div>

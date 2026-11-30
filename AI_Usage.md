@@ -11,3 +11,4 @@
 - Meal tracker: generated with Claude (chat). Daily calorie goal, progress bar, weekly chart, input validation, extended storage/import/export.
 - Medication tracker + browser notifications: generated with Claude (chat). Daily dose checklist, validation, reminders via the Notification API. Limitation: reminders only fire while the tab is open (no service worker or backend).
 - Journal notes: generated with Claude (chat). Optional 500-char note on mood entries, edit/add note later, rendered as plain text (no HTML injection).
+- History notes: generated with Claude (chat). Notes shown and editable in History tab.
