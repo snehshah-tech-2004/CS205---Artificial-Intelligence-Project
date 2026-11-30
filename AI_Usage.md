@@ -8,3 +8,5 @@
 - Dark mode + mobile layout: Cursor agent. Reviewed diffs, rejected changes outside styling.
 - Sleep tracker: generated with Claude (chat) because the Cursor free quota ran out. Updated storage.js so mood and sleep are saved together.
 - Exercise log: generated with Claude (chat). Added input validation, weekly totals, chart; fixed a dev-only bug where hot reload wiped saved data by loading state from localStorage on startup.
+- Meal tracker: generated with Claude (chat). Daily calorie goal, progress bar, weekly chart, input validation, extended storage/import/export.
+- Medication tracker + browser notifications: generated with Claude (chat). Daily dose checklist, validation, reminders via the Notification API. Limitation: reminders only fire while the tab is open (no service worker or backend).

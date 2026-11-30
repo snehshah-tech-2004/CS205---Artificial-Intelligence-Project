@@ -14,6 +14,8 @@ export function loadData() {
         exerciseEntries: data.exerciseEntries || [],
         mealEntries: data.mealEntries || [],
         calorieGoal: data.calorieGoal || 2000,
+        medications: data.medications || [],
+        doseLogs: data.doseLogs || [],
       }
     }
   } catch (error) {
@@ -27,6 +29,8 @@ export function loadData() {
     exerciseEntries: [],
     mealEntries: [],
     calorieGoal: 2000,
+    medications: [],
+    doseLogs: [],
   }
 }
 

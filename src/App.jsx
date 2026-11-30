@@ -11,6 +11,7 @@ import ExerciseTracker from './modules/ExerciseTracker'
 import ExerciseWeeklyGraph from './components/ExerciseWeeklyGraph'
 import MealTracker from './modules/MealTracker'
 import MealWeeklyGraph from './components/MealWeeklyGraph'
+import MedicationTracker from './modules/MedicationTracker'
 import HistoryView from './components/HistoryView'
 import FileManager from './components/FileManager'
 
@@ -106,6 +107,7 @@ function App() {
                 <ExerciseWeeklyGraph />
                 <MealTracker />
                 <MealWeeklyGraph />
+                <MedicationTracker />
               </div>
             </div>
           )}
