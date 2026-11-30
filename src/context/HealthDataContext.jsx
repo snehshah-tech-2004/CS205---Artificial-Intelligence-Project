@@ -229,6 +229,10 @@ export function HealthDataProvider({ children }) {
     setMoodEntries(moodEntries.filter(entry => entry.id !== id))
   }
 
+  const updateMoodEntry = (id, changes) => {
+    setMoodEntries(moodEntries.map(entry => (entry.id === id ? { ...entry, ...changes } : entry)))
+  }
+
   const addSleepEntry = (entry) => {
     setSleepEntries([...sleepEntries, entry])
   }
@@ -346,6 +350,7 @@ export function HealthDataProvider({ children }) {
         moodEntries,
         addMoodEntry,
         deleteMoodEntry,
+        updateMoodEntry,
         sleepEntries,
         addSleepEntry,
         deleteSleepEntry,
