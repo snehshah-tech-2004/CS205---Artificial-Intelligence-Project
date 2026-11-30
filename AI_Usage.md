@@ -14,3 +14,4 @@
 - History notes: generated with Claude (chat). Notes shown and editable in History tab.
 - Analytics (stats, streaks, daily goals, mood trend with range selector): generated with Claude (chat). Read-only over existing data; long ranges group by month; skips malformed imported entries.
 - Analytics part 2 (mood calendar heatmap, sleep vs mood correlation with insight): generated with Claude (chat). Tested with a hand-made sample JSON import. Correlation is computed in-app (Pearson r) and shows a caveat that it is not causation.
+- UX extras: generated with Claude (chat). Skippable onboarding dialog (focus trap, Esc, replay button), ARIA tabs with arrow-key navigation, skip link, focus outlines, reduced-motion CSS, and a daily mood reminder via the Notification API (only fires while the tab is open).
