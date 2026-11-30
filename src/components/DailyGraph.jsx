@@ -36,23 +36,32 @@ function DailyGraph() {
   const hasTodayData = dailyData.length > 0
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6">
-      <h3 className="text-xl font-semibold text-gray-800 mb-2">Today&apos;s Mood</h3>
-      <p className="text-sm text-gray-500 mb-4">{todayStr}</p>
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
+      <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-2">Today&apos;s Mood</h3>
+      <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">{todayStr}</p>
       {!hasTodayData && (
-        <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-          <p className="text-sm text-yellow-700">
+        <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg dark:bg-yellow-950/40 dark:border-yellow-800">
+          <p className="text-sm text-yellow-700 dark:text-yellow-200">
             No moods logged for today yet. Record how you feel to see it here.
           </p>
         </div>
       )}
       <ResponsiveContainer width="100%" height={300}>
         <LineChart data={dailyData}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="time" />
-          <YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} />
-          <Tooltip />
-          <Line type="monotone" dataKey="mood" stroke="#6366f1" strokeWidth={2} name="Mood (1–5)" />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
+          <XAxis dataKey="time" stroke="var(--chart-axis)" tick={{ fill: 'var(--chart-axis)', fontSize: 12 }} />
+          <YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} stroke="var(--chart-axis)" tick={{ fill: 'var(--chart-axis)', fontSize: 12 }} width={32} />
+          <Tooltip
+            contentStyle={{
+              backgroundColor: 'var(--chart-tooltip-bg)',
+              border: '1px solid var(--chart-tooltip-border)',
+              borderRadius: '0.5rem',
+              color: 'var(--chart-tooltip-text)',
+            }}
+            labelStyle={{ color: 'var(--chart-tooltip-text)' }}
+            itemStyle={{ color: 'var(--chart-tooltip-text)' }}
+          />
+          <Line type="monotone" dataKey="mood" stroke="var(--chart-series)" strokeWidth={2} name="Mood (1–5)" />
         </LineChart>
       </ResponsiveContainer>
     </div>

@@ -10,3 +10,23 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+:root {
+  color-scheme: light;
+  --chart-grid: #e5e7eb;
+  --chart-axis: #4b5563;
+  --chart-series: #6366f1;
+  --chart-tooltip-bg: #ffffff;
+  --chart-tooltip-border: #e5e7eb;
+  --chart-tooltip-text: #111827;
+}
+
+.dark {
+  color-scheme: dark;
+  --chart-grid: #4b5563;
+  --chart-axis: #d1d5db;
+  --chart-series: #a5b4fc;
+  --chart-tooltip-bg: #1f2937;
+  --chart-tooltip-border: #4b5563;
+  --chart-tooltip-text: #f9fafb;
+}
