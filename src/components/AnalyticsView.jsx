@@ -3,6 +3,8 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { useHealthData } from '../context/HealthDataContext'
 import { getTodayFormatted } from '../utils/helpers'
 import { dailyAverages, dayNumber, formatKey, toKey, toKeys } from '../utils/analytics'
+import MoodHeatmap from './MoodHeatmap'
+import SleepMoodCorrelation from './SleepMoodCorrelation'
 
 const MOOD_LABELS = {
   1: 'Very Low',
@@ -300,6 +302,10 @@ function AnalyticsView() {
           </>
         )}
       </div>
+
+      <MoodHeatmap />
+
+      <SleepMoodCorrelation />
     </div>
   )
 }

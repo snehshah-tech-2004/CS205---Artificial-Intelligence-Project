@@ -13,3 +13,4 @@
 - Journal notes: generated with Claude (chat). Optional 500-char note on mood entries, edit/add note later, rendered as plain text (no HTML injection).
 - History notes: generated with Claude (chat). Notes shown and editable in History tab.
 - Analytics (stats, streaks, daily goals, mood trend with range selector): generated with Claude (chat). Read-only over existing data; long ranges group by month; skips malformed imported entries.
+- Analytics part 2 (mood calendar heatmap, sleep vs mood correlation with insight): generated with Claude (chat). Tested with a hand-made sample JSON import. Correlation is computed in-app (Pearson r) and shows a caveat that it is not causation.
