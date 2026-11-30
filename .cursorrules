@@ -1,0 +1,8 @@
+Keep code minimal and simple. No unsolicited comments, docstrings, or abstractions.
+Don't create helper functions used only once. Don't add try/catch or null checks except for user input and file import.
+Never delete or rewrite existing working code unless I ask. Show only the changes needed.
+Follow the existing patterns in src/modules, src/components, src/context, src/utils.
+Never hardcode API keys. Use .env and keep it in .gitignore.
+Sanitize/validate all user input (no dangerouslySetInnerHTML).
+Check package versions are current before installing.
+Explain every change in simple words, since I don't know JavaScript.
