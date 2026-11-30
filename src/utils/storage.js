@@ -9,6 +9,8 @@ export function loadData() {
       return {
         moodEntries: data.moodEntries || [],
         sleepEntries: data.sleepEntries || [],
+        waterEntries: data.waterEntries || [],
+        waterGoal: data.waterGoal || 2000,
       }
     }
   } catch (error) {
@@ -17,6 +19,8 @@ export function loadData() {
   return {
     moodEntries: [],
     sleepEntries: [],
+    waterEntries: [],
+    waterGoal: 2000,
   }
 }
 
