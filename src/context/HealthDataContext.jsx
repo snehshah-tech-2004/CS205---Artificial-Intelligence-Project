@@ -6,6 +6,7 @@ const HealthDataContext = createContext()
 
 export function HealthDataProvider({ children }) {
   const [moodEntries, setMoodEntries] = useState([])
+  const [sleepEntries, setSleepEntries] = useState([])
   const [isLoaded, setIsLoaded] = useState(false)
   const [fileHandle, setFileHandle] = useState(null)
   const [fileStatus, setFileStatus] = useState('none') // 'none', 'saving', 'saved', 'error'
@@ -17,6 +18,7 @@ export function HealthDataProvider({ children }) {
       // Load from localStorage first
       const loaded = loadData()
       setMoodEntries(loaded.moodEntries)
+      setSleepEntries(loaded.sleepEntries)
       setIsLoaded(true)
       
       // Try to set up file auto-save
@@ -36,8 +38,10 @@ export function HealthDataProvider({ children }) {
               : null
             
             if (!storageDate || (fileDate && fileDate > storageDate)) {
+              const fileSleep = fileData.sleepEntries || []
               setMoodEntries(fileData.moodEntries)
-              saveData(fileData.moodEntries)
+              setSleepEntries(fileSleep)
+              saveData({ moodEntries: fileData.moodEntries, sleepEntries: fileSleep })
             }
           }
         }
@@ -50,6 +54,7 @@ export function HealthDataProvider({ children }) {
           saveFileHandleInfo(handle)
           await writeFile(handle, {
             moodEntries: loaded.moodEntries,
+            sleepEntries: loaded.sleepEntries,
             lastSaved: new Date().toISOString()
           })
         }
@@ -62,10 +67,10 @@ export function HealthDataProvider({ children }) {
   // Auto-save to localStorage and file when data changes
   useEffect(() => {
     if (isLoaded) {
-      saveData(moodEntries)
+      saveData({ moodEntries, sleepEntries })
       saveToFile()
     }
-  }, [moodEntries, isLoaded])
+  }, [moodEntries, sleepEntries, isLoaded])
 
   async function saveToFile() {
     const handle = fileHandleRef.current
@@ -74,6 +79,7 @@ export function HealthDataProvider({ children }) {
     setFileStatus('saving')
     const success = await writeFile(handle, {
       moodEntries,
+      sleepEntries,
       lastSaved: new Date().toISOString()
     })
     
@@ -107,8 +113,10 @@ export function HealthDataProvider({ children }) {
       
       const data = await readFile(handle)
       if (data?.moodEntries) {
+        const fileSleep = data.sleepEntries || []
         setMoodEntries(data.moodEntries)
-        saveData(data.moodEntries)
+        setSleepEntries(fileSleep)
+        saveData({ moodEntries: data.moodEntries, sleepEntries: fileSleep })
         return true
       }
     }
@@ -123,13 +131,23 @@ export function HealthDataProvider({ children }) {
     setMoodEntries(moodEntries.filter(entry => entry.id !== id))
   }
 
-  const setAllData = (moodEntries) => {
+  const addSleepEntry = (entry) => {
+    setSleepEntries([...sleepEntries, entry])
+  }
+
+  const deleteSleepEntry = (id) => {
+    setSleepEntries(sleepEntries.filter(entry => entry.id !== id))
+  }
+
+  const setAllData = (moodEntries, sleepEntries = []) => {
     setMoodEntries(moodEntries)
+    setSleepEntries(sleepEntries)
   }
 
   const exportData = () => {
     const data = {
       moodEntries,
+      sleepEntries,
       exportedAt: new Date().toISOString(),
     }
     return JSON.stringify(data, null, 2)
@@ -139,7 +157,10 @@ export function HealthDataProvider({ children }) {
     try {
       const data = JSON.parse(jsonString)
       if (data.moodEntries && Array.isArray(data.moodEntries)) {
-        setAllData(data.moodEntries)
+        setAllData(
+          data.moodEntries,
+          Array.isArray(data.sleepEntries) ? data.sleepEntries : []
+        )
         return true
       }
       return false
@@ -155,6 +176,9 @@ export function HealthDataProvider({ children }) {
         moodEntries,
         addMoodEntry,
         deleteMoodEntry,
+        sleepEntries,
+        addSleepEntry,
+        deleteSleepEntry,
         exportData,
         importData,
         setAllData,

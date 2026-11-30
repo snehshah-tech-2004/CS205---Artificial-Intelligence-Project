@@ -3,6 +3,8 @@ import { HealthDataProvider } from './context/HealthDataContext'
 import MoodTracker from './modules/MoodTracker'
 import DailyGraph from './components/DailyGraph'
 import WeeklyGraph from './components/WeeklyGraph'
+import SleepTracker from './modules/SleepTracker'
+import SleepWeeklyGraph from './components/SleepWeeklyGraph'
 import HistoryView from './components/HistoryView'
 import FileManager from './components/FileManager'
 
@@ -90,6 +92,8 @@ function App() {
                 <MoodTracker />
                 <DailyGraph />
                 <WeeklyGraph />
+                <SleepTracker />
+                <SleepWeeklyGraph />
               </div>
             </div>
           )}

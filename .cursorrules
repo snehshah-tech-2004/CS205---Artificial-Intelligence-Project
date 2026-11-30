@@ -6,3 +6,4 @@ Never hardcode API keys. Use .env and keep it in .gitignore.
 Sanitize/validate all user input (no dangerouslySetInnerHTML).
 Check package versions are current before installing.
 Explain every change in simple words, since I don't know JavaScript.
+Do not open the browser, do not test the app, do not run commands. Only edit the files.
