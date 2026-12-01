@@ -1,9 +1,11 @@
 import { useMemo } from 'react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { useHealthData } from '../context/HealthDataContext'
+import { useLanguage } from '../i18n/LanguageContext'
 
 function SleepWeeklyGraph() {
   const { sleepEntries } = useHealthData()
+  const { t, locale } = useLanguage()
 
   const weeklyData = useMemo(() => {
     const days = []
@@ -13,7 +15,7 @@ function SleepWeeklyGraph() {
       const date = new Date(today)
       date.setDate(date.getDate() - i)
       const dateStr = date.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' })
-      const dayName = date.toLocaleDateString('en-US', { weekday: 'short' })
+      const dayName = date.toLocaleDateString(locale, { weekday: 'short' })
 
       const total = sleepEntries
         .filter(entry => entry.date === dateStr)
@@ -23,11 +25,11 @@ function SleepWeeklyGraph() {
     }
 
     return days
-  }, [sleepEntries])
+  }, [sleepEntries, locale])
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
-      <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4">Last 7 Days – Hours Slept</h3>
+      <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4">{t('weekly.sleep.title')}</h3>
       <ResponsiveContainer width="100%" height={300}>
         <BarChart data={weeklyData}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
@@ -43,7 +45,7 @@ function SleepWeeklyGraph() {
             labelStyle={{ color: 'var(--chart-tooltip-text)' }}
             itemStyle={{ color: 'var(--chart-tooltip-text)' }}
           />
-          <Bar dataKey="hours" fill="var(--chart-series)" name="Hours slept" />
+          <Bar dataKey="hours" fill="var(--chart-series)" name={t('weekly.sleep.series')} />
         </BarChart>
       </ResponsiveContainer>
     </div>

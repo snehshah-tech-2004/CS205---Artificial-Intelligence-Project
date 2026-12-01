@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
+import { useLanguage } from '../i18n/LanguageContext'
 import { getTodayFormatted } from '../utils/helpers'
 
 const SETTINGS_KEY = 'moodReminder'
@@ -18,6 +19,7 @@ function loadSettings() {
 }
 
 function ReminderSettings() {
+  const { t, language } = useLanguage()
   const { moodEntries } = useHealthData()
   const [settings, setSettings] = useState(loadSettings)
   const [permission, setPermission] = useState(
@@ -51,14 +53,14 @@ function ReminderSettings() {
       ) {
         lastNotified.current = today
         localStorage.setItem(LAST_KEY, today)
-        new Notification('How are you feeling?', { body: 'Take a moment to log your mood.' })
+        new Notification(t('reminder.notifyTitle'), { body: t('reminder.notifyBody') })
       }
     }
 
     check()
     const timer = setInterval(check, 30000)
     return () => clearInterval(timer)
-  }, [settings, permission, moodEntries])
+  }, [settings, permission, moodEntries, language])
 
   const turnOn = async () => {
     if (typeof Notification === 'undefined') return
@@ -68,23 +70,21 @@ function ReminderSettings() {
   }
 
   const statusText = () => {
-    if (permission === 'unsupported') return 'This browser does not support notifications.'
-    if (permission === 'denied') return 'Notifications are blocked. Allow them for this site in your browser settings.'
-    if (settings.enabled && permission === 'granted') return `Reminder is on for ${settings.time} each day.`
-    return 'Reminder is off.'
+    if (permission === 'unsupported') return t('reminder.unsupported')
+    if (permission === 'denied') return t('reminder.blocked')
+    if (settings.enabled && permission === 'granted') return t('reminder.statusOn', { time: settings.time })
+    return t('reminder.statusOff')
   }
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
       <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-4">
-        Daily Mood Reminder
+        {t('reminder.title')}
       </h2>
-      <p className="text-gray-600 dark:text-gray-300 mb-4">
-        Get a notification at your chosen time if you haven&apos;t logged a mood yet today.
-      </p>
+      <p className="text-gray-600 dark:text-gray-300 mb-4">{t('reminder.intro')}</p>
 
       <label className="block text-sm text-gray-700 dark:text-gray-300 mb-4">
-        Reminder time
+        {t('reminder.time')}
         <input
           type="time"
           value={settings.time}
@@ -98,7 +98,7 @@ function ReminderSettings() {
           onClick={() => setSettings({ ...settings, enabled: false })}
           className="min-h-[44px] px-4 rounded-lg font-medium border border-gray-300 bg-gray-50 text-gray-800 hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 dark:hover:bg-gray-600 transition-colors"
         >
-          Turn off
+          {t('reminder.off')}
         </button>
       ) : (
         <button
@@ -106,14 +106,12 @@ function ReminderSettings() {
           disabled={permission === 'unsupported' || !settings.time}
           className="min-h-[44px] px-4 rounded-lg font-medium bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
         >
-          Turn on reminder
+          {t('reminder.on')}
         </button>
       )}
 
       <p className="mt-3 text-sm text-gray-600 dark:text-gray-300" aria-live="polite">{statusText()}</p>
-      <p className="text-xs text-gray-500 dark:text-gray-400">
-        Reminders only appear while this app is open in a browser tab.
-      </p>
+      <p className="text-xs text-gray-500 dark:text-gray-400">{t('reminder.note')}</p>
     </div>
   )
 }

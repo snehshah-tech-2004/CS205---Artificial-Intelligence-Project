@@ -1,9 +1,11 @@
 import { useMemo } from 'react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { useHealthData } from '../context/HealthDataContext'
+import { useLanguage } from '../i18n/LanguageContext'
 
 function ExerciseWeeklyGraph() {
   const { exerciseEntries } = useHealthData()
+  const { t, locale } = useLanguage()
 
   const weeklyData = useMemo(() => {
     const days = []
@@ -13,7 +15,7 @@ function ExerciseWeeklyGraph() {
       const date = new Date(today)
       date.setDate(date.getDate() - i)
       const dateStr = date.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' })
-      const dayName = date.toLocaleDateString('en-US', { weekday: 'short' })
+      const dayName = date.toLocaleDateString(locale, { weekday: 'short' })
 
       const dayEntries = exerciseEntries.filter(entry => entry.date === dateStr)
 
@@ -25,11 +27,11 @@ function ExerciseWeeklyGraph() {
     }
 
     return days
-  }, [exerciseEntries])
+  }, [exerciseEntries, locale])
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
-      <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4">Last 7 Days – Exercise (min)</h3>
+      <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4">{t('weekly.exercise.title')}</h3>
       <ResponsiveContainer width="100%" height={300}>
         <BarChart data={weeklyData}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
@@ -45,7 +47,7 @@ function ExerciseWeeklyGraph() {
             labelStyle={{ color: 'var(--chart-tooltip-text)' }}
             itemStyle={{ color: 'var(--chart-tooltip-text)' }}
           />
-          <Bar dataKey="minutes" fill="var(--chart-series)" name="Minutes" />
+          <Bar dataKey="minutes" fill="var(--chart-series)" name={t('weekly.exercise.series')} />
         </BarChart>
       </ResponsiveContainer>
     </div>

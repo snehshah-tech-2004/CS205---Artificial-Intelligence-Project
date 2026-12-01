@@ -1,14 +1,7 @@
 import { useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
+import { useLanguage } from '../i18n/LanguageContext'
 import { getTodayFormatted } from '../utils/helpers'
-
-const QUALITY_LABELS = {
-  1: 'Very Poor',
-  2: 'Poor',
-  3: 'Okay',
-  4: 'Good',
-  5: 'Great',
-}
 
 function calcHours(bedtime, wakeTime) {
   const [bh, bm] = bedtime.split(':').map(Number)
@@ -21,6 +14,7 @@ const inputClass =
   'w-full min-h-[44px] px-3 py-2 rounded-lg border border-gray-300 bg-white text-gray-800 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:[color-scheme:dark]'
 
 function SleepTracker() {
+  const { t } = useLanguage()
   const { sleepEntries, addSleepEntry, deleteSleepEntry } = useHealthData()
   const [bedtime, setBedtime] = useState('23:00')
   const [wakeTime, setWakeTime] = useState('07:00')
@@ -31,15 +25,15 @@ function SleepTracker() {
 
   const handleSubmit = () => {
     if (!bedtime || !wakeTime) {
-      setError('Please enter both bedtime and wake time.')
+      setError('sleep.errTimes')
       return
     }
     if (hours === 0) {
-      setError('Bedtime and wake time cannot be the same.')
+      setError('sleep.errSame')
       return
     }
     if (!quality) {
-      setError('Please choose a sleep quality.')
+      setError('sleep.errQuality')
       return
     }
 
@@ -61,15 +55,13 @@ function SleepTracker() {
   return (
     <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
       <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-4">
-        Sleep Tracker
+        {t('sleep.title')}
       </h2>
-      <p className="text-gray-600 dark:text-gray-300 mb-4">
-        Log last night&apos;s sleep. Hours are calculated for you, even if you slept past midnight.
-      </p>
+      <p className="text-gray-600 dark:text-gray-300 mb-4">{t('sleep.intro')}</p>
 
       <div className="grid grid-cols-2 gap-3 mb-4">
         <label className="text-sm text-gray-700 dark:text-gray-300">
-          Bedtime
+          {t('sleep.bedtime')}
           <input
             type="time"
             value={bedtime}
@@ -78,7 +70,7 @@ function SleepTracker() {
           />
         </label>
         <label className="text-sm text-gray-700 dark:text-gray-300">
-          Wake time
+          {t('sleep.wake')}
           <input
             type="time"
             value={wakeTime}
@@ -89,10 +81,10 @@ function SleepTracker() {
       </div>
 
       <p className="mb-4 text-lg font-semibold text-indigo-700 dark:text-indigo-300">
-        {hours.toFixed(1)} hours
+        {t('sleep.hours', { hours: hours.toFixed(1) })}
       </p>
 
-      <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">Sleep quality</p>
+      <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">{t('sleep.quality')}</p>
       <div className="grid grid-cols-5 gap-1 sm:gap-2 mb-4">
         {[1, 2, 3, 4, 5].map((q) => (
           <button
@@ -110,26 +102,24 @@ function SleepTracker() {
                 quality === q ? 'text-white' : 'text-gray-600 dark:text-gray-300'
               }`}
             >
-              {QUALITY_LABELS[q]}
+              {t(`sleep.q.${q}`)}
             </div>
           </button>
         ))}
       </div>
 
-      {error && <p className="mb-3 text-sm text-amber-700 dark:text-amber-300">{error}</p>}
+      {error && <p className="mb-3 text-sm text-amber-700 dark:text-amber-300">{t(error)}</p>}
 
       <button
         onClick={handleSubmit}
         className="w-full mb-6 min-h-[44px] py-3 px-4 rounded-lg font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition-colors"
       >
-        Save sleep
+        {t('sleep.save')}
       </button>
 
       <div className="space-y-2 max-h-64 overflow-y-auto">
         {sleepEntries.length === 0 ? (
-          <p className="text-gray-500 dark:text-gray-400 text-center py-4">
-            No sleep logged yet.
-          </p>
+          <p className="text-gray-500 dark:text-gray-400 text-center py-4">{t('sleep.empty')}</p>
         ) : (
           [...sleepEntries]
             .sort((a, b) => b.id - a.id)
@@ -140,7 +130,7 @@ function SleepTracker() {
               >
                 <div className="min-w-0">
                   <span className="font-medium text-gray-800 dark:text-gray-100">
-                    {entry.hours}h – {QUALITY_LABELS[entry.quality]}
+                    {t('sleep.entry', { hours: entry.hours, quality: t(`sleep.q.${entry.quality}`) })}
                   </span>
                   <span className="text-gray-500 dark:text-gray-300 text-sm sm:ml-2 block sm:inline">
                     • {entry.bedtime} → {entry.wakeTime} • {entry.date}
@@ -148,13 +138,13 @@ function SleepTracker() {
                 </div>
                 <button
                   onClick={() => {
-                    if (window.confirm('Delete this sleep entry?')) {
+                    if (window.confirm(t('sleep.deleteConfirm'))) {
                       deleteSleepEntry(entry.id)
                     }
                   }}
                   className="self-start sm:self-auto min-h-[44px] text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 font-medium text-sm px-3 py-2 rounded hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors"
                 >
-                  Delete
+                  {t('common.delete')}
                 </button>
               </div>
             ))

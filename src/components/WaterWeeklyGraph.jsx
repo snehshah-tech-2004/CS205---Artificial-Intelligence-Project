@@ -1,9 +1,11 @@
 import { useMemo } from 'react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer } from 'recharts'
 import { useHealthData } from '../context/HealthDataContext'
+import { useLanguage } from '../i18n/LanguageContext'
 
 function WaterWeeklyGraph() {
   const { waterEntries, waterGoal } = useHealthData()
+  const { t, locale } = useLanguage()
 
   const weeklyData = useMemo(() => {
     const days = []
@@ -13,7 +15,7 @@ function WaterWeeklyGraph() {
       const date = new Date(today)
       date.setDate(date.getDate() - i)
       const dateStr = date.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' })
-      const dayName = date.toLocaleDateString('en-US', { weekday: 'short' })
+      const dayName = date.toLocaleDateString(locale, { weekday: 'short' })
 
       const total = waterEntries
         .filter(entry => entry.date === dateStr)
@@ -23,11 +25,11 @@ function WaterWeeklyGraph() {
     }
 
     return days
-  }, [waterEntries])
+  }, [waterEntries, locale])
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
-      <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4">Last 7 Days – Water (ml)</h3>
+      <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4">{t('weekly.water.title')}</h3>
       <ResponsiveContainer width="100%" height={300}>
         <BarChart data={weeklyData}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
@@ -43,8 +45,8 @@ function WaterWeeklyGraph() {
             labelStyle={{ color: 'var(--chart-tooltip-text)' }}
             itemStyle={{ color: 'var(--chart-tooltip-text)' }}
           />
-          <ReferenceLine y={waterGoal} stroke="var(--chart-axis)" strokeDasharray="4 4" label={{ value: 'Goal', fill: 'var(--chart-axis)', fontSize: 12 }} />
-          <Bar dataKey="ml" fill="var(--chart-series)" name="Water (ml)" />
+          <ReferenceLine y={waterGoal} stroke="var(--chart-axis)" strokeDasharray="4 4" label={{ value: t('weekly.water.goal'), fill: 'var(--chart-axis)', fontSize: 12 }} />
+          <Bar dataKey="ml" fill="var(--chart-series)" name={t('weekly.water.series')} />
         </BarChart>
       </ResponsiveContainer>
     </div>

@@ -3,6 +3,7 @@ import { doc, getDoc, setDoc } from 'firebase/firestore'
 import { signOut } from 'firebase/auth'
 import { auth, db } from '../firebase'
 import { useHealthData } from '../context/HealthDataContext'
+import { useLanguage } from '../i18n/LanguageContext'
 
 const LOCAL_KEY = 'healthTrackingData'
 const SYNCED_UID_KEY = 'syncedUid'
@@ -13,6 +14,7 @@ const mergeById = (local, cloud) =>
   [...new Map([...cloud, ...local].map((item) => [item.id, item])).values()]
 
 function CloudSync({ user }) {
+  const { t } = useLanguage()
   const {
     moodEntries,
     sleepEntries,
@@ -124,10 +126,7 @@ function CloudSync({ user }) {
   }, [ready, moodEntries, sleepEntries, waterEntries, waterGoal, exerciseEntries, mealEntries, calorieGoal, medications, doseLogs])
 
   const handleSignOut = async () => {
-    if (
-      status !== 'synced' &&
-      !window.confirm('Some changes may not be saved to the cloud yet. Signing out removes them from this device. Sign out anyway?')
-    ) {
+    if (status !== 'synced' && !window.confirm(t('sync.signOutConfirm'))) {
       return
     }
     localStorage.removeItem(LOCAL_KEY)
@@ -136,11 +135,11 @@ function CloudSync({ user }) {
   }
 
   const statusText = () => {
-    if (status === 'error') return 'Cloud unavailable. Working on this device only. Reload to retry.'
-    if (status === 'loading') return 'Connecting…'
-    if (!online) return 'Offline. Changes stay on this device and sync when you are back online.'
-    if (status === 'saving') return 'Saving…'
-    return 'Synced'
+    if (status === 'error') return t('sync.error')
+    if (status === 'loading') return t('sync.connecting')
+    if (!online) return t('sync.offline')
+    if (status === 'saving') return t('sync.saving')
+    return t('sync.synced')
   }
 
   return (
@@ -152,7 +151,7 @@ function CloudSync({ user }) {
         onClick={handleSignOut}
         className="min-h-[44px] px-3 font-medium text-indigo-600 hover:underline dark:text-indigo-300"
       >
-        Sign out
+        {t('sync.signOut')}
       </button>
     </div>
   )

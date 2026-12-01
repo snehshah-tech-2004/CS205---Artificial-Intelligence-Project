@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from './firebase'
+import { LanguageProvider, useLanguage } from './i18n/LanguageContext'
 import { HealthDataProvider } from './context/HealthDataContext'
 import MoodTracker from './modules/MoodTracker'
 import DailyGraph from './components/DailyGraph'
@@ -23,18 +24,15 @@ import LoginScreen from './components/LoginScreen'
 import CloudSync from './components/CloudSync'
 import EncryptedBackup from './components/EncryptedBackup'
 import ThemePicker from './components/ThemePicker'
+import LanguagePicker from './components/LanguagePicker'
 
-const TABS = [
-  { id: 'dashboard', label: 'Dashboard' },
-  { id: 'history', label: 'History' },
-  { id: 'analytics', label: 'Analytics' },
-  { id: 'data', label: 'Data Management' },
-]
+const TAB_IDS = ['dashboard', 'history', 'analytics', 'data']
 
 const headerButtonClass =
   'min-h-[44px] px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-800 font-medium hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700'
 
 function MainApp({ user }) {
+  const { t } = useLanguage()
   const [activeTab, setActiveTab] = useState('dashboard')
   const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains('dark'))
   const [showTour, setShowTour] = useState(() => !localStorage.getItem('onboardingDone'))
@@ -65,13 +63,13 @@ function MainApp({ user }) {
       ArrowRight: index + 1,
       ArrowLeft: index - 1,
       Home: 0,
-      End: TABS.length - 1,
+      End: TAB_IDS.length - 1,
     }
     if (!(e.key in targets)) return
     e.preventDefault()
-    const next = (targets[e.key] + TABS.length) % TABS.length
-    setActiveTab(TABS[next].id)
-    document.getElementById(`tab-${TABS[next].id}`).focus()
+    const next = (targets[e.key] + TAB_IDS.length) % TAB_IDS.length
+    setActiveTab(TAB_IDS[next])
+    document.getElementById(`tab-${TAB_IDS[next]}`).focus()
   }
 
   return (
@@ -81,7 +79,7 @@ function MainApp({ user }) {
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-gray-800 dark:focus:bg-gray-800 dark:focus:text-gray-100"
         >
-          Skip to content
+          {t('app.skip')}
         </a>
 
         {showTour && <Onboarding onClose={closeTour} />}
@@ -90,16 +88,15 @@ function MainApp({ user }) {
           <header className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-gray-100 mb-2">
-                Mood Tracking App
+                {t('app.title')}
               </h1>
-              <p className="text-gray-600 dark:text-gray-300">
-                Track how you feel over time with a simple 1–5 mood scale
-              </p>
+              <p className="text-gray-600 dark:text-gray-300">{t('app.subtitle')}</p>
             </div>
-            <div className="flex flex-wrap gap-2 self-start">
+            <div className="flex flex-wrap items-center gap-2 self-start">
+              <LanguagePicker />
               <ThemePicker />
               <button type="button" onClick={() => setShowTour(true)} className={headerButtonClass}>
-                Take a tour
+                {t('header.tour')}
               </button>
               <button
                 type="button"
@@ -107,7 +104,7 @@ function MainApp({ user }) {
                 aria-pressed={isDark}
                 className={headerButtonClass}
               >
-                {isDark ? 'Light mode' : 'Dark mode'}
+                {isDark ? t('header.lightMode') : t('header.darkMode')}
               </button>
             </div>
           </header>
@@ -115,25 +112,25 @@ function MainApp({ user }) {
           <CloudSync user={user} />
 
           <div className="mb-6 border-b border-gray-200 dark:border-gray-700">
-            <nav className="flex flex-wrap gap-x-4 sm:gap-x-8" aria-label="Main sections">
-              <div role="tablist" aria-label="Sections" className="flex flex-wrap gap-x-4 sm:gap-x-8">
-                {TABS.map((tab, index) => (
+            <nav className="flex flex-wrap gap-x-4 sm:gap-x-8" aria-label={t('nav.main')}>
+              <div role="tablist" aria-label={t('nav.sections')} className="flex flex-wrap gap-x-4 sm:gap-x-8">
+                {TAB_IDS.map((id, index) => (
                   <button
-                    key={tab.id}
-                    id={`tab-${tab.id}`}
+                    key={id}
+                    id={`tab-${id}`}
                     role="tab"
-                    aria-selected={activeTab === tab.id}
+                    aria-selected={activeTab === id}
                     aria-controls="panel"
-                    tabIndex={activeTab === tab.id ? 0 : -1}
-                    onClick={() => setActiveTab(tab.id)}
+                    tabIndex={activeTab === id ? 0 : -1}
+                    onClick={() => setActiveTab(id)}
                     onKeyDown={(e) => handleTabKeyDown(e, index)}
                     className={`min-h-[44px] py-3 px-1 border-b-2 font-medium text-sm ${
-                      activeTab === tab.id
+                      activeTab === id
                         ? 'border-indigo-500 text-indigo-600 dark:border-indigo-400 dark:text-indigo-300'
                         : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:border-gray-600'
                     }`}
                   >
-                    {tab.label}
+                    {t(`tab.${id}`)}
                   </button>
                 ))}
               </div>
@@ -180,7 +177,8 @@ function MainApp({ user }) {
   )
 }
 
-function App() {
+function AppRoot() {
+  const { t } = useLanguage()
   const [user, setUser] = useState(undefined)
 
   useEffect(() => onAuthStateChanged(auth, setUser), [])
@@ -188,7 +186,7 @@ function App() {
   if (user === undefined) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-slate-900 text-gray-600 dark:text-gray-300">
-        Loading…
+        {t('app.loading')}
       </div>
     )
   }
@@ -196,6 +194,14 @@ function App() {
   if (user === null) return <LoginScreen />
 
   return <MainApp key={user.uid} user={user} />
+}
+
+function App() {
+  return (
+    <LanguageProvider>
+      <AppRoot />
+    </LanguageProvider>
+  )
 }
 
 export default App

@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { THEMES, applyAccent, getSavedAccent } from '../utils/theme'
+import { useLanguage } from '../i18n/LanguageContext'
 
 function ThemePicker() {
+  const { t } = useLanguage()
   const [accent, setAccent] = useState(getSavedAccent)
 
   const choose = (id) => {
@@ -10,15 +12,15 @@ function ThemePicker() {
   }
 
   return (
-    <div role="group" aria-label="Accent colour" className="flex items-center">
+    <div role="group" aria-label={t('header.accent')} className="flex items-center">
       {THEMES.map((theme) => (
         <button
           key={theme.id}
           type="button"
           onClick={() => choose(theme.id)}
-          aria-label={theme.label}
+          aria-label={t(`theme.${theme.id}`)}
           aria-pressed={accent === theme.id}
-          title={theme.label}
+          title={t(`theme.${theme.id}`)}
           className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg"
         >
           <span

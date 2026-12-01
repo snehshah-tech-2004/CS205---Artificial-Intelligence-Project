@@ -1,18 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
+import { useLanguage } from '../i18n/LanguageContext'
 import { getTodayFormatted } from '../utils/helpers'
 
 const inputClass =
   'w-full min-h-[44px] px-3 py-2 rounded-lg border border-gray-300 bg-white text-gray-800 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:[color-scheme:dark]'
 
-const PERMISSION_TEXT = {
-  granted: 'Reminders are on.',
-  denied: 'Reminders are blocked. Allow notifications for this site in your browser settings.',
-  default: 'Reminders are off.',
-  unsupported: 'This browser does not support notifications.',
-}
-
 function MedicationTracker() {
+  const { t, language } = useLanguage()
   const { medications, doseLogs, addMedication, deleteMedication, addDoseLog, deleteDoseLog } = useHealthData()
   const [name, setName] = useState('')
   const [dosage, setDosage] = useState('')
@@ -47,7 +42,9 @@ function MedicationTracker() {
           )
           if (time === hhmm && !taken && !notified.current.has(key)) {
             notified.current.add(key)
-            new Notification(`Time to take ${med.name}`, { body: `${med.dosage} • scheduled for ${time}` })
+            new Notification(t('med.notifyTitle', { name: med.name }), {
+              body: t('med.notifyBody', { dosage: med.dosage, time }),
+            })
           }
         })
       })
@@ -56,7 +53,7 @@ function MedicationTracker() {
     check()
     const timer = setInterval(check, 30000)
     return () => clearInterval(timer)
-  }, [permission, medications, doseLogs, today])
+  }, [permission, medications, doseLogs, today, language])
 
   const enableReminders = async () => {
     if (typeof Notification === 'undefined') return
@@ -64,24 +61,24 @@ function MedicationTracker() {
   }
 
   const changeTime = (index, value) => {
-    setTimes(times.map((t, i) => (i === index ? value : t)))
+    setTimes(times.map((tm, i) => (i === index ? value : tm)))
   }
 
   const handleSubmit = () => {
     if (!name.trim()) {
-      setError('Please enter the medication name.')
+      setError('med.errName')
       return
     }
     if (!dosage.trim()) {
-      setError('Please enter the dosage, for example 500 mg.')
+      setError('med.errDosage')
       return
     }
-    if (times.some((t) => !t)) {
-      setError('Please fill in every time.')
+    if (times.some((tm) => !tm)) {
+      setError('med.errTimes')
       return
     }
     if (new Set(times).size !== times.length) {
-      setError('Each time must be different.')
+      setError('med.errDuplicate')
       return
     }
 
@@ -116,11 +113,11 @@ function MedicationTracker() {
   return (
     <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
       <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-4">
-        Medication Reminders
+        {t('med.title')}
       </h2>
 
       <p className="text-lg font-semibold text-indigo-700 dark:text-indigo-300 mb-4">
-        Today: {takenDoses} / {totalDoses} doses taken
+        {t('med.today', { taken: takenDoses, total: totalDoses })}
       </p>
 
       <div className="mb-6">
@@ -129,19 +126,15 @@ function MedicationTracker() {
           disabled={permission === 'granted' || permission === 'unsupported'}
           className="min-h-[44px] px-4 rounded-lg font-medium border border-gray-300 bg-gray-50 text-gray-800 hover:bg-gray-100 disabled:opacity-60 disabled:cursor-not-allowed dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 dark:hover:bg-gray-600 transition-colors"
         >
-          Enable reminders
+          {t('med.enable')}
         </button>
-        <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">{PERMISSION_TEXT[permission]}</p>
-        <p className="text-xs text-gray-500 dark:text-gray-400">
-          Reminders only appear while this app is open in a browser tab.
-        </p>
+        <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">{t(`med.perm.${permission}`)}</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400">{t('med.note')}</p>
       </div>
 
       <div className="space-y-2 mb-6">
         {medications.length === 0 ? (
-          <p className="text-gray-500 dark:text-gray-400 text-center py-4">
-            No medications added yet.
-          </p>
+          <p className="text-gray-500 dark:text-gray-400 text-center py-4">{t('med.none')}</p>
         ) : (
           medications.map((med) => (
             <div key={med.id} className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
@@ -152,13 +145,13 @@ function MedicationTracker() {
                 </div>
                 <button
                   onClick={() => {
-                    if (window.confirm(`Delete ${med.name} and its history?`)) {
+                    if (window.confirm(t('med.deleteConfirm', { name: med.name }))) {
                       deleteMedication(med.id)
                     }
                   }}
                   className="min-h-[44px] text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 font-medium text-sm px-3 py-2 rounded hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors"
                 >
-                  Delete
+                  {t('common.delete')}
                 </button>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -175,7 +168,7 @@ function MedicationTracker() {
                           : 'bg-white text-gray-800 border-gray-300 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-100 dark:border-gray-600 dark:hover:bg-gray-600'
                       }`}
                     >
-                      {log ? `✓ ${time} (taken ${log.time})` : `${time} – mark taken`}
+                      {log ? t('med.taken', { time, takenAt: log.time }) : t('med.markTaken', { time })}
                     </button>
                   )
                 })}
@@ -185,7 +178,7 @@ function MedicationTracker() {
         )}
       </div>
 
-      <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-3">Add medication</h3>
+      <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-3">{t('med.addTitle')}</h3>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
         <input
@@ -193,8 +186,8 @@ function MedicationTracker() {
           maxLength={60}
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Name"
-          aria-label="Medication name"
+          placeholder={t('med.name')}
+          aria-label={t('med.nameLabel')}
           className={inputClass}
         />
         <input
@@ -202,8 +195,8 @@ function MedicationTracker() {
           maxLength={40}
           value={dosage}
           onChange={(e) => setDosage(e.target.value)}
-          placeholder="Dosage, e.g. 500 mg"
-          aria-label="Dosage"
+          placeholder={t('med.dosage')}
+          aria-label={t('med.dosageLabel')}
           className={inputClass}
         />
       </div>
@@ -215,14 +208,14 @@ function MedicationTracker() {
               type="time"
               value={time}
               onChange={(e) => changeTime(index, e.target.value)}
-              aria-label={`Time ${index + 1}`}
+              aria-label={t('med.timeLabel', { n: index + 1 })}
               className={inputClass}
             />
             {times.length > 1 && (
               <button
                 onClick={() => setTimes(times.filter((_, i) => i !== index))}
                 className="min-h-[44px] px-3 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700 transition-colors"
-                aria-label={`Remove time ${index + 1}`}
+                aria-label={t('med.removeTime', { n: index + 1 })}
               >
                 ✕
               </button>
@@ -234,18 +227,18 @@ function MedicationTracker() {
             onClick={() => setTimes([...times, ''])}
             className="min-h-[44px] px-3 text-sm font-medium text-indigo-600 dark:text-indigo-300 hover:underline"
           >
-            + Add another time
+            {t('med.addTime')}
           </button>
         )}
       </div>
 
-      {error && <p className="mb-3 text-sm text-amber-700 dark:text-amber-300">{error}</p>}
+      {error && <p className="mb-3 text-sm text-amber-700 dark:text-amber-300">{t(error)}</p>}
 
       <button
         onClick={handleSubmit}
         className="w-full min-h-[44px] py-3 px-4 rounded-lg font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition-colors"
       >
-        Save medication
+        {t('med.save')}
       </button>
     </div>
   )
