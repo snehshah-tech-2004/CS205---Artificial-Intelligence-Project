@@ -21,6 +21,7 @@ import AnalyticsView from './components/AnalyticsView'
 import Onboarding from './components/Onboarding'
 import LoginScreen from './components/LoginScreen'
 import CloudSync from './components/CloudSync'
+import EncryptedBackup from './components/EncryptedBackup'
 
 const TABS = [
   { id: 'dashboard', label: 'Dashboard' },
@@ -163,7 +164,12 @@ function MainApp({ user }) {
 
               {activeTab === 'analytics' && <AnalyticsView />}
 
-              {activeTab === 'data' && <FileManager />}
+              {activeTab === 'data' && (
+                <div className="space-y-6">
+                  <FileManager />
+                  <EncryptedBackup />
+                </div>
+              )}
             </div>
           </main>
         </div>
