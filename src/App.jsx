@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { onAuthStateChanged } from 'firebase/auth'
+import { auth } from './firebase'
 import { HealthDataProvider } from './context/HealthDataContext'
 import MoodTracker from './modules/MoodTracker'
 import DailyGraph from './components/DailyGraph'
@@ -17,6 +19,8 @@ import HistoryView from './components/HistoryView'
 import FileManager from './components/FileManager'
 import AnalyticsView from './components/AnalyticsView'
 import Onboarding from './components/Onboarding'
+import LoginScreen from './components/LoginScreen'
+import CloudSync from './components/CloudSync'
 
 const TABS = [
   { id: 'dashboard', label: 'Dashboard' },
@@ -28,7 +32,7 @@ const TABS = [
 const headerButtonClass =
   'min-h-[44px] px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-800 font-medium hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700'
 
-function App() {
+function MainApp({ user }) {
   const [activeTab, setActiveTab] = useState('dashboard')
   const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains('dark'))
   const [showTour, setShowTour] = useState(() => !localStorage.getItem('onboardingDone'))
@@ -81,7 +85,7 @@ function App() {
         {showTour && <Onboarding onClose={closeTour} />}
 
         <div className="container mx-auto px-4 py-6 sm:py-8 max-w-7xl">
-          <header className="mb-6 sm:mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <header className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-gray-100 mb-2">
                 Mood Tracking App
@@ -104,6 +108,8 @@ function App() {
               </button>
             </div>
           </header>
+
+          <CloudSync user={user} />
 
           <div className="mb-6 border-b border-gray-200 dark:border-gray-700">
             <nav className="flex flex-wrap gap-x-4 sm:gap-x-8" aria-label="Main sections">
@@ -164,6 +170,24 @@ function App() {
       </div>
     </HealthDataProvider>
   )
+}
+
+function App() {
+  const [user, setUser] = useState(undefined)
+
+  useEffect(() => onAuthStateChanged(auth, setUser), [])
+
+  if (user === undefined) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-slate-900 text-gray-600 dark:text-gray-300">
+        Loading…
+      </div>
+    )
+  }
+
+  if (user === null) return <LoginScreen />
+
+  return <MainApp key={user.uid} user={user} />
 }
 
 export default App
