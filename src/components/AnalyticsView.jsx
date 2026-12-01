@@ -1,26 +1,19 @@
 import { useMemo, useState } from 'react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { useHealthData } from '../context/HealthDataContext'
+import { useLanguage } from '../i18n/LanguageContext'
 import { getTodayFormatted } from '../utils/helpers'
 import { dailyAverages, dayNumber, formatKey, toKey, toKeys } from '../utils/analytics'
 import MoodHeatmap from './MoodHeatmap'
 import SleepMoodCorrelation from './SleepMoodCorrelation'
 
-const MOOD_LABELS = {
-  1: 'Very Low',
-  2: 'Low',
-  3: 'Neutral',
-  4: 'Good',
-  5: 'Excellent',
-}
-
 const RANGES = [
-  { id: '7', label: '7 days' },
-  { id: '30', label: '30 days' },
-  { id: '90', label: '90 days' },
-  { id: '365', label: '1 year' },
-  { id: 'all', label: 'All time' },
-  { id: 'custom', label: 'Custom' },
+  { id: '7' },
+  { id: '30' },
+  { id: '90' },
+  { id: '365' },
+  { id: 'all' },
+  { id: 'custom' },
 ]
 
 const cardClass = 'bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6'
@@ -39,6 +32,7 @@ function StatCard({ label, value, sub }) {
 }
 
 function AnalyticsView() {
+  const { t, locale } = useLanguage()
   const {
     moodEntries,
     sleepEntries,
@@ -101,11 +95,11 @@ function AnalyticsView() {
     .filter((entry) => entry.date === today)
     .reduce((sum, entry) => sum + entry.ml, 0)
   const goals = [
-    { label: 'Log your mood', done: moodEntries.some((e) => e.date === today) },
-    { label: 'Log your sleep', done: sleepEntries.some((e) => e.date === today) },
-    { label: `Drink ${waterGoal} ml of water`, done: waterToday >= waterGoal },
-    { label: 'Log a workout', done: exerciseEntries.some((e) => e.date === today) },
-    { label: 'Log a meal', done: mealEntries.some((e) => e.date === today) },
+    { id: 'mood', label: t('analytics.goals.mood'), done: moodEntries.some((e) => e.date === today) },
+    { id: 'sleep', label: t('analytics.goals.sleep'), done: sleepEntries.some((e) => e.date === today) },
+    { id: 'water', label: t('analytics.goals.water', { goal: waterGoal }), done: waterToday >= waterGoal },
+    { id: 'workout', label: t('analytics.goals.workout'), done: exerciseEntries.some((e) => e.date === today) },
+    { id: 'meal', label: t('analytics.goals.meal'), done: mealEntries.some((e) => e.date === today) },
   ]
   const goalsDone = goals.filter((goal) => goal.done).length
 
@@ -117,7 +111,7 @@ function AnalyticsView() {
 
     let start
     if (range === 'custom') {
-      if (!from) return { error: 'Pick a start date.' }
+      if (!from) return { error: 'analytics.trend.errStart' }
       start = new Date(`${from}T00:00:00`)
       if (to) end.setTime(new Date(`${to}T00:00:00`).getTime())
     } else if (range === 'all') {
@@ -130,8 +124,8 @@ function AnalyticsView() {
     }
 
     const span = Math.round((end - start) / 86400000) + 1
-    if (span < 1) return { error: 'Start date must be before the end date.' }
-    if (span > 1000) return { error: 'Range is too long (max 1000 days).' }
+    if (span < 1) return { error: 'analytics.trend.errOrder' }
+    if (span > 1000) return { error: 'analytics.trend.errLong' }
 
     const byMonth = span > 120
     const buckets = new Map()
@@ -142,8 +136,8 @@ function AnalyticsView() {
       const bucketKey = byMonth ? key.slice(0, 7) : key
       if (!buckets.has(bucketKey)) {
         const label = byMonth
-          ? date.toLocaleDateString([], { month: 'short', year: '2-digit' })
-          : date.toLocaleDateString([], { month: 'numeric', day: 'numeric' })
+          ? date.toLocaleDateString(locale, { month: 'short', year: '2-digit' })
+          : date.toLocaleDateString(locale, { month: 'numeric', day: 'numeric' })
         buckets.set(bucketKey, { label, total: 0, count: 0 })
       }
       if (key in averages) {
@@ -158,53 +152,57 @@ function AnalyticsView() {
       mood: bucket.count ? Number((bucket.total / bucket.count).toFixed(2)) : null,
     }))
     return { data, byMonth }
-  }, [moodEntries, range, from, to])
+  }, [moodEntries, range, from, to, locale])
 
   const hasPoints = chart.data?.some((point) => point.mood !== null)
 
   return (
     <div className="space-y-6">
       <div className={cardClass}>
-        <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-4">Statistics</h2>
+        <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-4">
+          {t('analytics.stats.title')}
+        </h2>
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-          <StatCard label="Mood entries" value={stats.total} />
+          <StatCard label={t('analytics.stats.entries')} value={stats.total} />
           <StatCard
-            label="Average mood"
+            label={t('analytics.stats.average')}
             value={stats.average === null ? '—' : stats.average.toFixed(2)}
-            sub="out of 5"
+            sub={t('analytics.stats.outOf5')}
           />
           <StatCard
-            label="Most common mood"
-            value={stats.common ? `${stats.common[0]} – ${MOOD_LABELS[stats.common[0]]}` : '—'}
-            sub={stats.common ? `${stats.common[1]} times` : undefined}
+            label={t('analytics.stats.common')}
+            value={stats.common ? `${stats.common[0]} – ${t(`mood.label.${stats.common[0]}`)}` : '—'}
+            sub={stats.common ? t('analytics.stats.times', { count: stats.common[1] }) : undefined}
           />
           <StatCard
-            label="Best day"
-            value={stats.best ? formatKey(stats.best[0]) : '—'}
-            sub={stats.best ? `average ${stats.best[1].toFixed(1)}` : undefined}
+            label={t('analytics.stats.best')}
+            value={stats.best ? formatKey(stats.best[0], locale) : '—'}
+            sub={stats.best ? t('analytics.stats.dayAvg', { value: stats.best[1].toFixed(1) }) : undefined}
           />
           <StatCard
-            label="Worst day"
-            value={stats.worst ? formatKey(stats.worst[0]) : '—'}
-            sub={stats.worst ? `average ${stats.worst[1].toFixed(1)}` : undefined}
+            label={t('analytics.stats.worst')}
+            value={stats.worst ? formatKey(stats.worst[0], locale) : '—'}
+            sub={stats.worst ? t('analytics.stats.dayAvg', { value: stats.worst[1].toFixed(1) }) : undefined}
           />
           <StatCard
-            label="Logging streak"
-            value={`${stats.current} ${stats.current === 1 ? 'day' : 'days'}`}
-            sub={`longest ${stats.longest} (any tracker)`}
+            label={t('analytics.stats.streak')}
+            value={t(stats.current === 1 ? 'analytics.stats.day' : 'analytics.stats.days', { n: stats.current })}
+            sub={t('analytics.stats.longest', { n: stats.longest })}
           />
         </div>
       </div>
 
       <div className={cardClass}>
-        <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-1">Today&apos;s goals</h2>
+        <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-1">
+          {t('analytics.goals.title')}
+        </h2>
         <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
-          {goalsDone} of {goals.length} done
+          {t('analytics.goals.progress', { done: goalsDone, total: goals.length })}
         </p>
         <ul className="space-y-2">
           {goals.map((goal) => (
             <li
-              key={goal.label}
+              key={goal.id}
               className={`flex items-center gap-3 p-3 rounded-lg ${
                 goal.done
                   ? 'bg-green-50 text-green-800 dark:bg-green-950/40 dark:text-green-300'
@@ -213,14 +211,18 @@ function AnalyticsView() {
             >
               <span aria-hidden="true">{goal.done ? '✓' : '○'}</span>
               <span>{goal.label}</span>
-              <span className="sr-only">{goal.done ? 'done' : 'not done'}</span>
+              <span className="sr-only">
+                {goal.done ? t('analytics.goals.done') : t('analytics.goals.notDone')}
+              </span>
             </li>
           ))}
         </ul>
       </div>
 
       <div className={cardClass}>
-        <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-4">Mood trend</h2>
+        <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-4">
+          {t('analytics.trend.title')}
+        </h2>
 
         <div className="flex flex-wrap gap-2 mb-4">
           {RANGES.map((option) => (
@@ -234,7 +236,7 @@ function AnalyticsView() {
                   : 'bg-gray-50 text-gray-800 border-gray-300 hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 dark:hover:bg-gray-600'
               }`}
             >
-              {option.label}
+              {t(`analytics.range.${option.id}`)}
             </button>
           ))}
         </div>
@@ -242,7 +244,7 @@ function AnalyticsView() {
         {range === 'custom' && (
           <div className="flex flex-wrap gap-3 mb-4">
             <label className="text-sm text-gray-700 dark:text-gray-300">
-              From
+              {t('analytics.trend.from')}
               <input
                 type="date"
                 value={from}
@@ -251,7 +253,7 @@ function AnalyticsView() {
               />
             </label>
             <label className="text-sm text-gray-700 dark:text-gray-300">
-              To (optional)
+              {t('analytics.trend.to')}
               <input
                 type="date"
                 value={to}
@@ -263,15 +265,15 @@ function AnalyticsView() {
         )}
 
         {chart.error ? (
-          <p className="text-amber-700 dark:text-amber-300">{chart.error}</p>
+          <p className="text-amber-700 dark:text-amber-300">{t(chart.error)}</p>
         ) : !hasPoints ? (
           <p className="text-gray-500 dark:text-gray-400 text-center py-8">
-            No mood entries in this range.
+            {t('analytics.trend.empty')}
           </p>
         ) : (
           <>
             <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
-              {chart.byMonth ? 'Monthly averages' : 'Daily averages'}
+              {chart.byMonth ? t('analytics.trend.monthly') : t('analytics.trend.daily')}
             </p>
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={chart.data}>
@@ -291,7 +293,7 @@ function AnalyticsView() {
                 <Line
                   type="monotone"
                   dataKey="mood"
-                  name="Average mood"
+                  name={t('analytics.trend.series')}
                   stroke="var(--chart-series)"
                   strokeWidth={2}
                   connectNulls

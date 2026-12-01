@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
+import { useLanguage } from '../i18n/LanguageContext'
 import { decryptText, encryptText } from '../utils/crypto'
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024
@@ -11,6 +12,7 @@ const buttonClass =
   'min-h-[44px] px-4 rounded-lg font-medium bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors'
 
 function EncryptedBackup() {
+  const { t } = useLanguage()
   const { exportData, importData } = useHealthData()
   const [exportPassword, setExportPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -24,11 +26,11 @@ function EncryptedBackup() {
     setError('')
     setMessage('')
     if (exportPassword.length < 8) {
-      setError('Password must be at least 8 characters.')
+      setError(t('backup.errShort'))
       return
     }
     if (exportPassword !== confirmPassword) {
-      setError('The two passwords do not match.')
+      setError(t('backup.errMatch'))
       return
     }
 
@@ -44,9 +46,9 @@ function EncryptedBackup() {
       URL.revokeObjectURL(url)
       setExportPassword('')
       setConfirmPassword('')
-      setMessage('Encrypted backup downloaded. Keep the password safe: it cannot be recovered.')
+      setMessage(t('backup.exported'))
     } catch (err) {
-      setError('Encryption failed in this browser.')
+      setError(t('backup.errEncrypt'))
     } finally {
       setBusy(false)
     }
@@ -56,32 +58,32 @@ function EncryptedBackup() {
     setError('')
     setMessage('')
     if (!file) {
-      setError('Choose an encrypted backup file first.')
+      setError(t('backup.errNoFile'))
       return
     }
     if (file.size > MAX_FILE_BYTES) {
-      setError('That file is too large to be a backup.')
+      setError(t('backup.errTooLarge'))
       return
     }
     if (!importPassword) {
-      setError('Enter the backup password.')
+      setError(t('backup.errNoPassword'))
       return
     }
-    if (!window.confirm('Importing replaces all your current data. Continue?')) return
+    if (!window.confirm(t('backup.importConfirm'))) return
 
     setBusy(true)
     try {
       const payload = JSON.parse(await file.text())
       const text = await decryptText(payload, importPassword)
       if (!importData(text)) {
-        setError('The file decrypted, but it does not contain valid health data.')
+        setError(t('backup.errInvalid'))
         return
       }
       setImportPassword('')
       setFile(null)
-      setMessage('Backup restored.')
+      setMessage(t('backup.restored'))
     } catch (err) {
-      setError('Could not decrypt. Check the password, and that this is an encrypted backup file.')
+      setError(t('backup.errDecrypt'))
     } finally {
       setBusy(false)
     }
@@ -89,16 +91,13 @@ function EncryptedBackup() {
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
-      <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-2">Encrypted backup</h2>
-      <p className="text-gray-600 dark:text-gray-300 mb-6">
-        Protect your health data with a password. The file is encrypted in your browser (AES-256), so only someone
-        with the password can read it. If you forget the password, the backup cannot be recovered.
-      </p>
+      <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-2">{t('backup.title')}</h2>
+      <p className="text-gray-600 dark:text-gray-300 mb-6">{t('backup.intro')}</p>
 
-      <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-3">Export</h3>
+      <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-3">{t('backup.exportTitle')}</h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
         <label className="text-sm text-gray-700 dark:text-gray-300">
-          Password (8+ characters)
+          {t('backup.password')}
           <input
             type="password"
             autoComplete="new-password"
@@ -108,7 +107,7 @@ function EncryptedBackup() {
           />
         </label>
         <label className="text-sm text-gray-700 dark:text-gray-300">
-          Confirm password
+          {t('backup.confirm')}
           <input
             type="password"
             autoComplete="new-password"
@@ -119,13 +118,13 @@ function EncryptedBackup() {
         </label>
       </div>
       <button onClick={handleExport} disabled={busy} className={`${buttonClass} mb-8`}>
-        {busy ? 'Please wait…' : 'Download encrypted backup'}
+        {busy ? t('backup.wait') : t('backup.download')}
       </button>
 
-      <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-3">Import</h3>
+      <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-3">{t('backup.importTitle')}</h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
         <label className="text-sm text-gray-700 dark:text-gray-300">
-          Backup file
+          {t('backup.file')}
           <input
             type="file"
             accept=".json,application/json"
@@ -134,7 +133,7 @@ function EncryptedBackup() {
           />
         </label>
         <label className="text-sm text-gray-700 dark:text-gray-300">
-          Backup password
+          {t('backup.importPassword')}
           <input
             type="password"
             autoComplete="off"
@@ -145,7 +144,7 @@ function EncryptedBackup() {
         </label>
       </div>
       <button onClick={handleImport} disabled={busy} className={buttonClass}>
-        {busy ? 'Please wait…' : 'Decrypt and import'}
+        {busy ? t('backup.wait') : t('backup.decrypt')}
       </button>
 
       {error && (

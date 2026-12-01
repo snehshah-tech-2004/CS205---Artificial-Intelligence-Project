@@ -1,7 +1,9 @@
 import { useState, useRef, useEffect } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
+import { useLanguage } from '../i18n/LanguageContext'
 
 function FileManager() {
+  const { t } = useLanguage()
   const { exportData, importData, setupFileHandle, loadFromFile, fileHandle, fileStatus } = useHealthData()
   const [importText, setImportText] = useState('')
   const [importError, setImportError] = useState('')
@@ -45,7 +47,7 @@ function FileManager() {
     setImportSuccess(false)
     
     if (!jsonString.trim()) {
-      setImportError('Please provide JSON data')
+      setImportError(t('file.errEmpty'))
       return
     }
 
@@ -55,12 +57,12 @@ function FileManager() {
       setImportText('')
       setTimeout(() => setImportSuccess(false), 3000)
     } else {
-      setImportError('Invalid data format. Please check your JSON structure.')
+      setImportError(t('file.errInvalid'))
     }
   }
 
   const handleClear = () => {
-    if (window.confirm('Are you sure you want to clear all data? This cannot be undone.')) {
+    if (window.confirm(t('file.clearConfirm'))) {
       importData(JSON.stringify({ moodEntries: [] }))
       setImportText('')
       setImportSuccess(true)
@@ -71,34 +73,34 @@ function FileManager() {
   return (
     <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
       <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-4">
-        Data Management
+        {t('tab.data')}
       </h2>
 
       <div className="space-y-4">
         <div>
-          <h3 className="text-lg font-medium text-gray-700 dark:text-gray-200 mb-2">Auto-Save Status</h3>
+          <h3 className="text-lg font-medium text-gray-700 dark:text-gray-200 mb-2">{t('file.autoTitle')}</h3>
           <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
-            Data is automatically saved to a file whenever you make changes.
+            {t('file.autoIntro')}
           </p>
           {fileHandle ? (
             <div className="mb-3 p-3 bg-green-50 border border-green-200 rounded-lg dark:bg-green-950/40 dark:border-green-800">
               <p className="text-sm text-green-700 dark:text-green-300">
-                <strong>Auto-save enabled:</strong> {fileHandle.name || 'File selected'}
+                <strong>{t('file.autoOn')}</strong> {fileHandle.name || t('file.fileSelected')}
               </p>
               {fileStatus === 'saving' && (
-                <p className="text-xs text-green-600 dark:text-green-300 mt-1">Saving...</p>
+                <p className="text-xs text-green-600 dark:text-green-300 mt-1">{t('file.saving')}</p>
               )}
               {fileStatus === 'saved' && (
-                <p className="text-xs text-green-600 dark:text-green-300 mt-1">Saved successfully!</p>
+                <p className="text-xs text-green-600 dark:text-green-300 mt-1">{t('file.saved')}</p>
               )}
               {fileStatus === 'error' && (
-                <p className="text-xs text-red-600 dark:text-red-300 mt-1">Error saving to file</p>
+                <p className="text-xs text-red-600 dark:text-red-300 mt-1">{t('file.saveError')}</p>
               )}
             </div>
           ) : (
             <div className="mb-3 p-3 bg-blue-50 border border-blue-200 rounded-lg dark:bg-blue-950/40 dark:border-blue-800">
               <p className="text-sm text-blue-700 dark:text-blue-300">
-                File will be set up automatically on first use. Your data is saved to browser storage.
+                {t('file.autoOff')}
               </p>
             </div>
           )}
@@ -113,7 +115,7 @@ function FileManager() {
               }}
               className="flex-1 min-h-[44px] bg-indigo-600 text-white py-3 px-4 rounded-lg hover:bg-indigo-700 transition-colors font-medium"
             >
-              {fileHandle ? 'Change File Location' : 'Set Up File Now'}
+              {fileHandle ? t('file.change') : t('file.setup')}
             </button>
             <button
               onClick={async () => {
@@ -125,28 +127,28 @@ function FileManager() {
               }}
               className="flex-1 min-h-[44px] bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium"
             >
-              Load from File
+              {t('file.load')}
             </button>
           </div>
         </div>
 
         <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
-          <h3 className="text-lg font-medium text-gray-700 dark:text-gray-200 mb-2">Manual Export</h3>
+          <h3 className="text-lg font-medium text-gray-700 dark:text-gray-200 mb-2">{t('file.exportTitle')}</h3>
           <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
-            Download your data as a JSON file that you can edit directly
+            {t('file.exportIntro')}
           </p>
           <button
             onClick={handleExport}
             className="w-full min-h-[44px] bg-indigo-600 text-white py-3 px-4 rounded-lg hover:bg-indigo-700 transition-colors font-medium"
           >
-            Export to JSON File
+            {t('file.exportBtn')}
           </button>
         </div>
 
         <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
-          <h3 className="text-lg font-medium text-gray-700 dark:text-gray-200 mb-2">Import Data</h3>
+          <h3 className="text-lg font-medium text-gray-700 dark:text-gray-200 mb-2">{t('file.importTitle')}</h3>
           <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
-            Load data from a JSON file or paste JSON directly
+            {t('file.importIntro')}
           </p>
           
           <div className="mb-3">
@@ -161,13 +163,13 @@ function FileManager() {
               onClick={() => fileInputRef.current?.click()}
               className="w-full min-h-[44px] bg-gray-600 text-white py-3 px-4 rounded-lg hover:bg-gray-700 dark:bg-gray-600 dark:hover:bg-gray-500 transition-colors font-medium mb-2"
             >
-              Select JSON File
+              {t('file.selectFile')}
             </button>
           </div>
 
           <div className="mb-3">
             <label htmlFor="importText" className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
-              Or paste JSON data here:
+              {t('file.pasteLabel')}
             </label>
             <textarea
               id="importText"
@@ -184,13 +186,13 @@ function FileManager() {
               onClick={() => handleImport()}
               className="flex-1 min-h-[44px] bg-green-600 text-white py-3 px-4 rounded-lg hover:bg-green-700 transition-colors font-medium"
             >
-              Import Data
+              {t('file.importTitle')}
             </button>
             <button
               onClick={handleClear}
               className="flex-1 min-h-[44px] bg-red-600 text-white py-3 px-4 rounded-lg hover:bg-red-700 transition-colors font-medium"
             >
-              Clear All Data
+              {t('file.clear')}
             </button>
           </div>
 
@@ -202,15 +204,15 @@ function FileManager() {
 
           {importSuccess && (
             <div className="mt-2 p-3 bg-green-50 border border-green-200 rounded-lg dark:bg-green-950/40 dark:border-green-800">
-              <p className="text-sm text-green-600 dark:text-green-300">Data imported successfully!</p>
+              <p className="text-sm text-green-600 dark:text-green-300">{t('file.success')}</p>
             </div>
           )}
         </div>
 
         <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
-          <h3 className="text-lg font-medium text-gray-700 dark:text-gray-200 mb-2">Data Format</h3>
+          <h3 className="text-lg font-medium text-gray-700 dark:text-gray-200 mb-2">{t('file.formatTitle')}</h3>
           <p className="text-xs text-gray-600 dark:text-gray-300 mb-2">
-            Your JSON file should follow this structure:
+            {t('file.formatIntro')}
           </p>
           <pre className="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200 p-3 rounded text-xs overflow-x-auto">
 {`{

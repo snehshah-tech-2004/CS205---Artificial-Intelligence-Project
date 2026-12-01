@@ -6,29 +6,26 @@ import {
   signInWithPopup,
 } from 'firebase/auth'
 import { auth, googleProvider } from '../firebase'
+import { useLanguage } from '../i18n/LanguageContext'
+import LanguagePicker from './LanguagePicker'
 
-const ERRORS = {
-  'auth/invalid-credential': 'Incorrect email or password.',
-  'auth/invalid-email': 'Please enter a valid email address.',
-  'auth/email-already-in-use': 'An account with this email already exists. Try signing in.',
-  'auth/weak-password': 'Password must be at least 8 characters.',
-  'auth/too-many-requests': 'Too many attempts. Please wait a few minutes and try again.',
-  'auth/network-request-failed': 'Network error. Check your connection and try again.',
-  'auth/popup-blocked': 'The sign-in popup was blocked. Allow popups for this site and try again.',
-}
+const KNOWN_ERRORS = [
+  'auth/invalid-credential',
+  'auth/invalid-email',
+  'auth/email-already-in-use',
+  'auth/weak-password',
+  'auth/too-many-requests',
+  'auth/network-request-failed',
+  'auth/popup-blocked',
+]
 
 const IGNORED_CODES = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request']
 
 const inputClass =
   'w-full min-h-[44px] px-3 py-2 rounded-lg border border-gray-300 bg-white text-gray-800 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100'
 
-const TITLES = {
-  signin: 'Sign in',
-  signup: 'Create an account',
-  reset: 'Reset your password',
-}
-
 function LoginScreen() {
+  const { t } = useLanguage()
   const [mode, setMode] = useState('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -50,7 +47,7 @@ function LoginScreen() {
       await action()
     } catch (err) {
       if (!IGNORED_CODES.includes(err.code)) {
-        setError(ERRORS[err.code] || 'Something went wrong. Please try again.')
+        setError(KNOWN_ERRORS.includes(err.code) ? `login.err.${err.code}` : 'login.err.generic')
       }
     } finally {
       setBusy(false)
@@ -64,13 +61,13 @@ function LoginScreen() {
     if (mode === 'reset') {
       run(async () => {
         await sendPasswordResetEmail(auth, trimmed)
-        setMessage('If an account exists for this email, a reset link has been sent. Check your spam folder too.')
+        setMessage('login.resetSent')
       })
       return
     }
 
     if (mode === 'signup' && password.length < 8) {
-      setError(ERRORS['auth/weak-password'])
+      setError('login.err.auth/weak-password')
       return
     }
 
@@ -84,12 +81,15 @@ function LoginScreen() {
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-slate-900">
       <div className="w-full max-w-md bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-        <h1 className="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-1">Mood Tracking App</h1>
-        <h2 className="text-xl font-semibold text-gray-700 dark:text-gray-200 mb-4">{TITLES[mode]}</h2>
+        <div className="flex justify-end mb-3">
+          <LanguagePicker />
+        </div>
+        <h1 className="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-1">{t('app.title')}</h1>
+        <h2 className="text-xl font-semibold text-gray-700 dark:text-gray-200 mb-4">{t(`login.${mode}`)}</h2>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <label className="block text-sm text-gray-700 dark:text-gray-300">
-            Email
+            {t('login.email')}
             <input
               type="email"
               required
@@ -102,7 +102,7 @@ function LoginScreen() {
 
           {mode !== 'reset' && (
             <label className="block text-sm text-gray-700 dark:text-gray-300">
-              Password
+              {t('login.password')}
               <input
                 type="password"
                 required
@@ -112,19 +112,19 @@ function LoginScreen() {
                 className={`${inputClass} mt-1`}
               />
               {mode === 'signup' && (
-                <span className="block text-xs text-gray-500 dark:text-gray-400 mt-1">At least 8 characters.</span>
+                <span className="block text-xs text-gray-500 dark:text-gray-400 mt-1">{t('login.passwordHint')}</span>
               )}
             </label>
           )}
 
           {error && (
             <p role="alert" className="text-sm text-amber-700 dark:text-amber-300">
-              {error}
+              {t(error)}
             </p>
           )}
           {message && (
             <p aria-live="polite" className="text-sm text-green-700 dark:text-green-300">
-              {message}
+              {t(message)}
             </p>
           )}
 
@@ -133,7 +133,7 @@ function LoginScreen() {
             disabled={busy}
             className="w-full min-h-[44px] py-3 px-4 rounded-lg font-medium bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
           >
-            {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Send reset link'}
+            {busy ? t('login.wait') : t(`login.btn.${mode}`)}
           </button>
         </form>
 
@@ -144,7 +144,7 @@ function LoginScreen() {
             onClick={() => run(() => signInWithPopup(auth, googleProvider))}
             className="w-full mt-3 min-h-[44px] py-3 px-4 rounded-lg font-medium border border-gray-300 bg-white text-gray-800 hover:bg-gray-100 disabled:opacity-60 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600 transition-colors"
           >
-            Continue with Google
+            {t('login.google')}
           </button>
         )}
 
@@ -152,16 +152,16 @@ function LoginScreen() {
           {mode === 'signin' && (
             <>
               <button type="button" onClick={() => switchMode('reset')} className="min-h-[44px] text-left text-indigo-600 hover:underline dark:text-indigo-300">
-                Forgot password?
+                {t('login.forgot')}
               </button>
               <button type="button" onClick={() => switchMode('signup')} className="min-h-[44px] text-left text-indigo-600 hover:underline dark:text-indigo-300">
-                New here? Create an account
+                {t('login.new')}
               </button>
             </>
           )}
           {mode !== 'signin' && (
             <button type="button" onClick={() => switchMode('signin')} className="min-h-[44px] text-left text-indigo-600 hover:underline dark:text-indigo-300">
-              Back to sign in
+              {t('login.back')}
             </button>
           )}
         </div>

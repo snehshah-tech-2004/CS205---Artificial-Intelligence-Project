@@ -9,9 +9,9 @@ export function parseDate(str) {
     return `${date.getFullYear()}-${month}-${day}`
   }
   
-  export function formatKey(key) {
+  export function formatKey(key, locale) {
     const [year, month, day] = key.split('-').map(Number)
-    return new Date(year, month - 1, day).toLocaleDateString([], {
+    return new Date(year, month - 1, day).toLocaleDateString(locale, {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
