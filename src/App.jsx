@@ -22,6 +22,7 @@ import Onboarding from './components/Onboarding'
 import LoginScreen from './components/LoginScreen'
 import CloudSync from './components/CloudSync'
 import EncryptedBackup from './components/EncryptedBackup'
+import ThemePicker from './components/ThemePicker'
 
 const TABS = [
   { id: 'dashboard', label: 'Dashboard' },
@@ -96,6 +97,7 @@ function MainApp({ user }) {
               </p>
             </div>
             <div className="flex flex-wrap gap-2 self-start">
+              <ThemePicker />
               <button type="button" onClick={() => setShowTour(true)} className={headerButtonClass}>
                 Take a tour
               </button>
