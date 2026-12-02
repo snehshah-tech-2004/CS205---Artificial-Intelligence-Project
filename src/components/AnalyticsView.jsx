@@ -4,6 +4,7 @@ import { useHealthData } from '../context/HealthDataContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { getTodayFormatted } from '../utils/helpers'
 import { dailyAverages, dayNumber, formatKey, toKey, toKeys } from '../utils/analytics'
+import AiInsights from './AiInsights'
 import MoodHeatmap from './MoodHeatmap'
 import SleepMoodCorrelation from './SleepMoodCorrelation'
 
@@ -304,6 +305,8 @@ function AnalyticsView() {
           </>
         )}
       </div>
+
+      <AiInsights />
 
       <MoodHeatmap />
 
