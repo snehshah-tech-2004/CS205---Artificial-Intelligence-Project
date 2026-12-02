@@ -2,20 +2,31 @@ import { useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { getTodayFormatted } from '../utils/helpers'
+import { useToast } from '../components/Toast'
+import { CardHeader, DeleteButton, EmptyState, EntryRow, ErrorText, ShowMore } from '../components/Ui'
 
 const TYPES = ['Running', 'Walking', 'Cycling', 'Gym', 'Yoga', 'Swimming', 'Other']
-
-const inputClass =
-  'w-full min-h-[44px] px-3 py-2 rounded-lg border border-gray-300 bg-white text-gray-800 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:[color-scheme:dark]'
+const TYPE_EMOJI = {
+  Running: '🏃',
+  Walking: '🚶',
+  Cycling: '🚴',
+  Gym: '🏋️',
+  Yoga: '🧘',
+  Swimming: '🏊',
+  Other: '✨',
+}
+const LIMIT = 3
 
 function ExerciseTracker() {
   const { t } = useLanguage()
+  const toast = useToast()
   const { exerciseEntries, addExerciseEntry, deleteExerciseEntry } = useHealthData()
   const [type, setType] = useState(TYPES[0])
   const [duration, setDuration] = useState('')
   const [calories, setCalories] = useState('')
   const [notes, setNotes] = useState('')
   const [error, setError] = useState('')
+  const [expanded, setExpanded] = useState(false)
 
   const weekStart = Date.now() - 7 * 24 * 60 * 60 * 1000
   const weekEntries = exerciseEntries.filter((entry) => entry.id >= weekStart)
@@ -50,47 +61,49 @@ function ExerciseTracker() {
     setCalories('')
     setNotes('')
     setError('')
+    toast(t('toast.exercise'))
   }
 
-  return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
-      <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-4">
-        {t('exercise.title')}
-      </h2>
+  const sorted = [...exerciseEntries].sort((a, b) => b.id - a.id)
+  const visible = expanded ? sorted : sorted.slice(0, LIMIT)
 
-      <p className="text-lg font-semibold text-indigo-700 dark:text-indigo-300 mb-4">
+  return (
+    <div className="card">
+      <CardHeader emoji="🏃" title={t('exercise.title')} />
+
+      <p className="mb-4 rounded-2xl bg-indigo-50 px-4 py-3 text-sm font-semibold text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-200">
         {t('exercise.week', { minutes: weekMinutes, calories: weekCalories })}
       </p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
-        <label className="text-sm text-gray-700 dark:text-gray-300">
-          {t('exercise.type')}
-          <select value={type} onChange={(e) => setType(e.target.value)} className={`${inputClass} mt-1`}>
+      <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <label className="block">
+          <span className="field-label">{t('exercise.type')}</span>
+          <select value={type} onChange={(e) => setType(e.target.value)} className="field">
             {TYPES.map((tp) => (
               <option key={tp} value={tp}>{t(`exercise.type.${tp}`)}</option>
             ))}
           </select>
         </label>
-        <label className="text-sm text-gray-700 dark:text-gray-300">
-          {t('exercise.duration')}
+        <label className="block">
+          <span className="field-label">{t('exercise.duration')}</span>
           <input
             type="number"
             min="1"
             max="600"
             value={duration}
             onChange={(e) => setDuration(e.target.value)}
-            className={`${inputClass} mt-1`}
+            className="field"
           />
         </label>
-        <label className="text-sm text-gray-700 dark:text-gray-300">
-          {t('exercise.calories')}
+        <label className="block">
+          <span className="field-label">{t('exercise.calories')}</span>
           <input
             type="number"
             min="0"
             max="5000"
             value={calories}
             onChange={(e) => setCalories(e.target.value)}
-            className={`${inputClass} mt-1`}
+            className="field"
           />
         </label>
       </div>
@@ -102,52 +115,50 @@ function ExerciseTracker() {
         onChange={(e) => setNotes(e.target.value)}
         placeholder={t('exercise.notesPlaceholder')}
         aria-label={t('exercise.notesLabel')}
-        className={`${inputClass} mb-3`}
+        className="field mb-3"
       />
 
-      {error && <p className="mb-3 text-sm text-amber-700 dark:text-amber-300">{t(error)}</p>}
+      {error && <ErrorText>{t(error)}</ErrorText>}
 
-      <button
-        onClick={handleSubmit}
-        className="w-full mb-6 min-h-[44px] py-3 px-4 rounded-lg font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition-colors"
-      >
+      <button type="button" onClick={handleSubmit} className="btn-primary mb-6 w-full">
         {t('exercise.save')}
       </button>
 
-      <div className="space-y-2 max-h-64 overflow-y-auto">
+      <div className="space-y-2">
         {exerciseEntries.length === 0 ? (
-          <p className="text-gray-500 dark:text-gray-400 text-center py-4">{t('exercise.empty')}</p>
+          <EmptyState emoji="👟" text={t('exercise.empty')} />
         ) : (
-          [...exerciseEntries]
-            .sort((a, b) => b.id - a.id)
-            .map((entry) => (
-              <div
+          <>
+            {visible.map((entry) => (
+              <EntryRow
                 key={entry.id}
-                className="flex flex-col gap-2 sm:flex-row sm:justify-between sm:items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"
+                icon={TYPE_EMOJI[entry.type] || '✨'}
+                title={t('exercise.entry', { type: t(`exercise.type.${entry.type}`), duration: entry.duration })}
+                meta={t('exercise.entryMeta', { calories: entry.calories, date: entry.date })}
+                actions={
+                  <DeleteButton
+                    onClick={() => {
+                      if (window.confirm(t('exercise.deleteConfirm'))) {
+                        deleteExerciseEntry(entry.id)
+                      }
+                    }}
+                  />
+                }
               >
-                <div className="min-w-0">
-                  <span className="font-medium text-gray-800 dark:text-gray-100">
-                    {t('exercise.entry', { type: t(`exercise.type.${entry.type}`), duration: entry.duration })}
-                  </span>
-                  <span className="text-gray-500 dark:text-gray-300 text-sm sm:ml-2 block sm:inline">
-                    • {t('exercise.entryMeta', { calories: entry.calories, date: entry.date })}
-                  </span>
-                  {entry.notes && (
-                    <p className="text-sm text-gray-600 dark:text-gray-300 mt-1 break-words">{entry.notes}</p>
-                  )}
-                </div>
-                <button
-                  onClick={() => {
-                    if (window.confirm(t('exercise.deleteConfirm'))) {
-                      deleteExerciseEntry(entry.id)
-                    }
-                  }}
-                  className="self-start sm:self-auto min-h-[44px] text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 font-medium text-sm px-3 py-2 rounded hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors"
-                >
-                  {t('common.delete')}
-                </button>
-              </div>
-            ))
+                {entry.notes && (
+                  <p className="mt-2 break-words rounded-xl bg-white/70 px-3 py-2 text-sm text-gray-600 dark:bg-white/5 dark:text-gray-300">
+                    {entry.notes}
+                  </p>
+                )}
+              </EntryRow>
+            ))}
+            <ShowMore
+              total={sorted.length}
+              limit={LIMIT}
+              expanded={expanded}
+              onToggle={() => setExpanded((value) => !value)}
+            />
+          </>
         )}
       </div>
     </div>

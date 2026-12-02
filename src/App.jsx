@@ -26,6 +26,8 @@ import EncryptedBackup from './components/EncryptedBackup'
 import ThemePicker from './components/ThemePicker'
 import LanguagePicker from './components/LanguagePicker'
 import { Icon } from './components/Icons'
+import { ToastProvider } from './components/Toast'
+import TodayOverview from './components/TodayOverview'
 
 const TABS = [
   { id: 'dashboard', icon: 'dashboard' },
@@ -80,6 +82,7 @@ function MainApp({ user }) {
 
   return (
     <HealthDataProvider>
+      <ToastProvider>
       <div className="min-h-screen">
         <a
           href="#main"
@@ -169,7 +172,10 @@ function MainApp({ user }) {
                 {activeTab === 'dashboard' && (
                   <div className="space-y-6">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                      <MoodTracker />
+                      <div className="lg:col-span-2">
+                      <TodayOverview user={user} />
+                    </div>
+                    <MoodTracker />
                       <DailyGraph />
                       <WeeklyGraph />
                       <SleepTracker />
@@ -233,6 +239,7 @@ function MainApp({ user }) {
           </div>
         </nav>
       </div>
+    </ToastProvider>
     </HealthDataProvider>
   )
 }
