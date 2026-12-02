@@ -20,7 +20,7 @@ export function CardHeader({ emoji, title, subtitle }) {
 
 export function EmptyState({ emoji, text }) {
   return (
-    <div className="flex flex-col items-center gap-2 py-6 text-center">
+    <div className="flex h-full flex-col items-center justify-center gap-2 py-6 text-center">
       <span aria-hidden="true" className="text-3xl">{emoji}</span>
       <p className="max-w-xs text-sm text-gray-500 dark:text-gray-400">{text}</p>
     </div>

@@ -169,25 +169,34 @@ function MainApp({ user }) {
           <main id="main" tabIndex={-1} className="pb-28 pt-6 sm:pb-12">
             <div id="panel" role="tabpanel" aria-labelledby={`tab-${activeTab}`}>
               <div key={activeTab} className="animate-fade-up">
-                {activeTab === 'dashboard' && (
+              {activeTab === 'dashboard' && (
                   <div className="space-y-6">
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                      <div className="lg:col-span-2">
-                      <TodayOverview user={user} />
-                    </div>
-                    <MoodTracker />
-                      <DailyGraph />
-                      <WeeklyGraph />
+                    <TodayOverview user={user} />
+                    <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2">
+                      <MoodTracker />
+                      <div className="flex flex-col gap-6">
+                        <DailyGraph />
+                        <WeeklyGraph />
+                      </div>
+
                       <SleepTracker />
                       <SleepWeeklyGraph />
+
                       <WaterTracker />
                       <WaterWeeklyGraph />
+
                       <ExerciseTracker />
                       <ExerciseWeeklyGraph />
+
                       <MealTracker />
                       <MealWeeklyGraph />
-                      <MedicationTracker />
-                      <ReminderSettings />
+
+                      <div className="lg:col-span-2">
+                        <ReminderSettings />
+                      </div>
+                      <div className="lg:col-span-2">
+                        <MedicationTracker />
+                      </div>
                     </div>
                   </div>
                 )}

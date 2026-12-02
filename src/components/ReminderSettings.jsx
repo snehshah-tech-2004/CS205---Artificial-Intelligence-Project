@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { getTodayFormatted } from '../utils/helpers'
+import { CardHeader } from './Ui'
 
 const SETTINGS_KEY = 'moodReminder'
 const LAST_KEY = 'moodReminderLast'
@@ -69,6 +70,11 @@ function ReminderSettings() {
     if (result === 'granted') setSettings({ ...settings, enabled: true })
   }
 
+  const toggle = () => {
+    if (settings.enabled) setSettings({ ...settings, enabled: false })
+    else turnOn()
+  }
+
   const statusText = () => {
     if (permission === 'unsupported') return t('reminder.unsupported')
     if (permission === 'denied') return t('reminder.blocked')
@@ -77,41 +83,54 @@ function ReminderSettings() {
   }
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
-      <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-4">
-        {t('reminder.title')}
-      </h2>
-      <p className="text-gray-600 dark:text-gray-300 mb-4">{t('reminder.intro')}</p>
+    <div className="card">
+      <div className="grid items-center gap-5 lg:grid-cols-[1fr_auto]">
+        <div className="[&>div]:mb-0">
+          <CardHeader emoji="🔔" title={t('reminder.title')} subtitle={t('reminder.intro')} />
+        </div>
 
-      <label className="block text-sm text-gray-700 dark:text-gray-300 mb-4">
-        {t('reminder.time')}
-        <input
-          type="time"
-          value={settings.time}
-          onChange={(e) => setSettings({ ...settings, time: e.target.value })}
-          className="block mt-1 min-h-[44px] px-3 py-2 rounded-lg border border-gray-300 bg-white text-gray-800 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:[color-scheme:dark]"
-        />
-      </label>
+        <div className="flex flex-wrap items-end gap-4 lg:justify-end">
+          <label className="block">
+            <span className="field-label">{t('reminder.time')}</span>
+            <input
+              type="time"
+              value={settings.time}
+              onChange={(e) => setSettings({ ...settings, time: e.target.value })}
+              className="field w-40"
+            />
+          </label>
 
-      {settings.enabled ? (
-        <button
-          onClick={() => setSettings({ ...settings, enabled: false })}
-          className="min-h-[44px] px-4 rounded-lg font-medium border border-gray-300 bg-gray-50 text-gray-800 hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 dark:hover:bg-gray-600 transition-colors"
-        >
-          {t('reminder.off')}
-        </button>
-      ) : (
-        <button
-          onClick={turnOn}
-          disabled={permission === 'unsupported' || !settings.time}
-          className="min-h-[44px] px-4 rounded-lg font-medium bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
-        >
-          {t('reminder.on')}
-        </button>
-      )}
+          <div className="flex min-h-[44px] items-center gap-4 rounded-2xl border border-black/5 bg-gray-50/70 px-4 dark:border-white/10 dark:bg-white/5">
+            <p aria-live="polite" className="text-sm font-medium text-gray-700 dark:text-gray-200">
+              {statusText()}
+            </p>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.enabled}
+              aria-label={settings.enabled ? t('reminder.off') : t('reminder.on')}
+              title={settings.enabled ? t('reminder.off') : t('reminder.on')}
+              onClick={toggle}
+              disabled={!settings.enabled && (permission === 'unsupported' || !settings.time)}
+              className="flex h-11 shrink-0 items-center disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <span
+                className={`relative h-7 w-12 rounded-full transition-colors ${
+                  settings.enabled ? 'bg-indigo-600' : 'bg-gray-300 dark:bg-gray-600'
+                }`}
+              >
+                <span
+                  className={`absolute left-0.5 top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
+                    settings.enabled ? 'translate-x-5' : ''
+                  }`}
+                />
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
 
-      <p className="mt-3 text-sm text-gray-600 dark:text-gray-300" aria-live="polite">{statusText()}</p>
-      <p className="text-xs text-gray-500 dark:text-gray-400">{t('reminder.note')}</p>
+      <p className="mt-4 text-xs text-gray-500 dark:text-gray-400">{t('reminder.note')}</p>
     </div>
   )
 }

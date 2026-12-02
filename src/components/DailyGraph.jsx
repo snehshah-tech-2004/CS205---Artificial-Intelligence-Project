@@ -1,19 +1,23 @@
 import { useMemo } from 'react'
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useHealthData } from '../context/HealthDataContext'
-import { getTodayFormatted } from '../utils/helpers'
 import { useLanguage } from '../i18n/LanguageContext'
+import { getTodayFormatted } from '../utils/helpers'
+import { MOOD_EMOJI } from '../utils/moods'
+import { axisProps, gridProps, tooltipProps } from '../utils/chartTheme'
+import { ChartCard, Gradient } from './ChartCard'
+import { EmptyState } from './Ui'
 
 function DailyGraph() {
   const { moodEntries } = useHealthData()
-const { t } = useLanguage()
+  const { t, locale } = useLanguage()
 
   const dailyData = useMemo(() => {
     const todayStr = getTodayFormatted()
 
     const todayMoods = moodEntries
-      .filter(entry => entry.date === todayStr)
-      .map(entry => ({
+      .filter((entry) => entry.date === todayStr)
+      .map((entry) => ({
         time: entry.time,
         mood: entry.mood,
       }))
@@ -34,39 +38,41 @@ const { t } = useLanguage()
     return [...todayMoods].sort((a, b) => parseTime(a.time) - parseTime(b.time))
   }, [moodEntries])
 
-  const todayStr = getTodayFormatted()
-  const hasTodayData = dailyData.length > 0
+  const dateText = new Date().toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric' })
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
-      <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-2">{t('daily.title')}</h3>
-      <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">{todayStr}</p>
-      {!hasTodayData && (
-        <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg dark:bg-yellow-950/40 dark:border-yellow-800">
-          <p className="text-sm text-yellow-700 dark:text-yellow-200">
-            {t('daily.empty')}
-          </p>
-        </div>
+    <ChartCard emoji="📅" title={t('daily.title')} subtitle={dateText}>
+      {dailyData.length === 0 ? (
+        <EmptyState emoji="🫥" text={t('daily.empty')} />
+      ) : (
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={dailyData} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+            <Gradient id="dailyFill" from={0.35} to={0.02} />
+            <CartesianGrid {...gridProps} />
+            <XAxis dataKey="time" {...axisProps} />
+            <YAxis
+              domain={[1, 5]}
+              ticks={[1, 2, 3, 4, 5]}
+              width={36}
+              {...axisProps}
+              tick={{ ...axisProps.tick, fontSize: 16 }}
+              tickFormatter={(value) => MOOD_EMOJI[value] || ''}
+            />
+            <Tooltip {...tooltipProps} />
+            <Area
+              type="monotone"
+              dataKey="mood"
+              name={t('daily.series')}
+              stroke="var(--chart-series)"
+              strokeWidth={3}
+              fill="url(#dailyFill)"
+              dot={{ r: 4, strokeWidth: 2, fill: 'var(--chart-tooltip-bg)' }}
+              activeDot={{ r: 6 }}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
       )}
-      <ResponsiveContainer width="100%" height={300}>
-        <LineChart data={dailyData}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
-          <XAxis dataKey="time" stroke="var(--chart-axis)" tick={{ fill: 'var(--chart-axis)', fontSize: 12 }} />
-          <YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} stroke="var(--chart-axis)" tick={{ fill: 'var(--chart-axis)', fontSize: 12 }} width={32} />
-          <Tooltip
-            contentStyle={{
-              backgroundColor: 'var(--chart-tooltip-bg)',
-              border: '1px solid var(--chart-tooltip-border)',
-              borderRadius: '0.5rem',
-              color: 'var(--chart-tooltip-text)',
-            }}
-            labelStyle={{ color: 'var(--chart-tooltip-text)' }}
-            itemStyle={{ color: 'var(--chart-tooltip-text)' }}
-          />
-          <Line type="monotone" dataKey="mood" stroke="var(--chart-series)" strokeWidth={2} name={t('daily.series')} />
-        </LineChart>
-      </ResponsiveContainer>
-    </div>
+    </ChartCard>
   )
 }
 

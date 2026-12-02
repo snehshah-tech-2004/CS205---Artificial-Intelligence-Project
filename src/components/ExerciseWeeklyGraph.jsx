@@ -1,7 +1,9 @@
 import { useMemo } from 'react'
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useHealthData } from '../context/HealthDataContext'
 import { useLanguage } from '../i18n/LanguageContext'
+import { axisProps, gridProps, tooltipProps } from '../utils/chartTheme'
+import { ChartCard, Gradient } from './ChartCard'
 
 function ExerciseWeeklyGraph() {
   const { exerciseEntries } = useHealthData()
@@ -17,7 +19,7 @@ function ExerciseWeeklyGraph() {
       const dateStr = date.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' })
       const dayName = date.toLocaleDateString(locale, { weekday: 'short' })
 
-      const dayEntries = exerciseEntries.filter(entry => entry.date === dateStr)
+      const dayEntries = exerciseEntries.filter((entry) => entry.date === dateStr)
 
       days.push({
         day: dayName,
@@ -30,27 +32,24 @@ function ExerciseWeeklyGraph() {
   }, [exerciseEntries, locale])
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
-      <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4">{t('weekly.exercise.title')}</h3>
-      <ResponsiveContainer width="100%" height={300}>
-        <BarChart data={weeklyData}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
-          <XAxis dataKey="day" stroke="var(--chart-axis)" tick={{ fill: 'var(--chart-axis)', fontSize: 12 }} />
-          <YAxis domain={[0, 'auto']} stroke="var(--chart-axis)" tick={{ fill: 'var(--chart-axis)', fontSize: 12 }} width={36} />
-          <Tooltip
-            contentStyle={{
-              backgroundColor: 'var(--chart-tooltip-bg)',
-              border: '1px solid var(--chart-tooltip-border)',
-              borderRadius: '0.5rem',
-              color: 'var(--chart-tooltip-text)',
-            }}
-            labelStyle={{ color: 'var(--chart-tooltip-text)' }}
-            itemStyle={{ color: 'var(--chart-tooltip-text)' }}
+    <ChartCard emoji="🏃" title={t('weekly.exercise.title')}>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={weeklyData} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+          <Gradient id="weeklyExerciseFill" />
+          <CartesianGrid {...gridProps} />
+          <XAxis dataKey="day" {...axisProps} />
+          <YAxis domain={[0, 'auto']} width={40} {...axisProps} />
+          <Tooltip {...tooltipProps} />
+          <Bar
+            dataKey="minutes"
+            name={t('weekly.exercise.series')}
+            fill="url(#weeklyExerciseFill)"
+            radius={[8, 8, 0, 0]}
+            maxBarSize={36}
           />
-          <Bar dataKey="minutes" fill="var(--chart-series)" name={t('weekly.exercise.series')} />
         </BarChart>
       </ResponsiveContainer>
-    </div>
+    </ChartCard>
   )
 }
 

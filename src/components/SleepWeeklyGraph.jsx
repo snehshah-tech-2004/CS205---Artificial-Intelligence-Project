@@ -1,7 +1,9 @@
 import { useMemo } from 'react'
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useHealthData } from '../context/HealthDataContext'
 import { useLanguage } from '../i18n/LanguageContext'
+import { axisProps, gridProps, tooltipProps } from '../utils/chartTheme'
+import { ChartCard, Gradient } from './ChartCard'
 
 function SleepWeeklyGraph() {
   const { sleepEntries } = useHealthData()
@@ -18,7 +20,7 @@ function SleepWeeklyGraph() {
       const dayName = date.toLocaleDateString(locale, { weekday: 'short' })
 
       const total = sleepEntries
-        .filter(entry => entry.date === dateStr)
+        .filter((entry) => entry.date === dateStr)
         .reduce((sum, entry) => sum + entry.hours, 0)
 
       days.push({ day: dayName, hours: Number(total.toFixed(1)) })
@@ -28,27 +30,24 @@ function SleepWeeklyGraph() {
   }, [sleepEntries, locale])
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
-      <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4">{t('weekly.sleep.title')}</h3>
-      <ResponsiveContainer width="100%" height={300}>
-        <BarChart data={weeklyData}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
-          <XAxis dataKey="day" stroke="var(--chart-axis)" tick={{ fill: 'var(--chart-axis)', fontSize: 12 }} />
-          <YAxis domain={[0, 'auto']} stroke="var(--chart-axis)" tick={{ fill: 'var(--chart-axis)', fontSize: 12 }} width={32} />
-          <Tooltip
-            contentStyle={{
-              backgroundColor: 'var(--chart-tooltip-bg)',
-              border: '1px solid var(--chart-tooltip-border)',
-              borderRadius: '0.5rem',
-              color: 'var(--chart-tooltip-text)',
-            }}
-            labelStyle={{ color: 'var(--chart-tooltip-text)' }}
-            itemStyle={{ color: 'var(--chart-tooltip-text)' }}
+    <ChartCard emoji="😴" title={t('weekly.sleep.title')}>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={weeklyData} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+          <Gradient id="weeklySleepFill" />
+          <CartesianGrid {...gridProps} />
+          <XAxis dataKey="day" {...axisProps} />
+          <YAxis domain={[0, 'auto']} width={36} {...axisProps} />
+          <Tooltip {...tooltipProps} />
+          <Bar
+            dataKey="hours"
+            name={t('weekly.sleep.series')}
+            fill="url(#weeklySleepFill)"
+            radius={[8, 8, 0, 0]}
+            maxBarSize={36}
           />
-          <Bar dataKey="hours" fill="var(--chart-series)" name={t('weekly.sleep.series')} />
         </BarChart>
       </ResponsiveContainer>
-    </div>
+    </ChartCard>
   )
 }
 

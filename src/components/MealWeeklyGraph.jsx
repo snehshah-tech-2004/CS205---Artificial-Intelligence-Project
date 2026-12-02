@@ -1,7 +1,9 @@
 import { useMemo } from 'react'
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer } from 'recharts'
+import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useHealthData } from '../context/HealthDataContext'
 import { useLanguage } from '../i18n/LanguageContext'
+import { axisProps, gridProps, tooltipProps } from '../utils/chartTheme'
+import { ChartCard, Gradient } from './ChartCard'
 
 function MealWeeklyGraph() {
   const { mealEntries, calorieGoal } = useHealthData()
@@ -18,7 +20,7 @@ function MealWeeklyGraph() {
       const dayName = date.toLocaleDateString(locale, { weekday: 'short' })
 
       const total = mealEntries
-        .filter(entry => entry.date === dateStr)
+        .filter((entry) => entry.date === dateStr)
         .reduce((sum, entry) => sum + entry.calories, 0)
 
       days.push({ day: dayName, calories: total })
@@ -28,28 +30,30 @@ function MealWeeklyGraph() {
   }, [mealEntries, locale])
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
-      <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4">{t('weekly.meal.title')}</h3>
-      <ResponsiveContainer width="100%" height={300}>
-        <BarChart data={weeklyData}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
-          <XAxis dataKey="day" stroke="var(--chart-axis)" tick={{ fill: 'var(--chart-axis)', fontSize: 12 }} />
-          <YAxis domain={[0, 'auto']} stroke="var(--chart-axis)" tick={{ fill: 'var(--chart-axis)', fontSize: 12 }} width={44} />
-          <Tooltip
-            contentStyle={{
-              backgroundColor: 'var(--chart-tooltip-bg)',
-              border: '1px solid var(--chart-tooltip-border)',
-              borderRadius: '0.5rem',
-              color: 'var(--chart-tooltip-text)',
-            }}
-            labelStyle={{ color: 'var(--chart-tooltip-text)' }}
-            itemStyle={{ color: 'var(--chart-tooltip-text)' }}
+    <ChartCard emoji="🍽️" title={t('weekly.meal.title')}>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={weeklyData} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+          <Gradient id="weeklyMealFill" />
+          <CartesianGrid {...gridProps} />
+          <XAxis dataKey="day" {...axisProps} />
+          <YAxis domain={[0, 'auto']} width={44} {...axisProps} />
+          <Tooltip {...tooltipProps} />
+          <ReferenceLine
+            y={calorieGoal}
+            stroke="var(--chart-axis)"
+            strokeDasharray="4 4"
+            label={{ value: t('weekly.goal'), fill: 'var(--chart-axis)', fontSize: 12, position: 'insideTopRight' }}
           />
-          <ReferenceLine y={calorieGoal} stroke="var(--chart-axis)" strokeDasharray="4 4" label={{ value: t('weekly.goal'), fill: 'var(--chart-axis)', fontSize: 12 }} />
-          <Bar dataKey="calories" fill="var(--chart-series)" name={t('weekly.meal.series')} />
+          <Bar
+            dataKey="calories"
+            name={t('weekly.meal.series')}
+            fill="url(#weeklyMealFill)"
+            radius={[8, 8, 0, 0]}
+            maxBarSize={36}
+          />
         </BarChart>
       </ResponsiveContainer>
-    </div>
+    </ChartCard>
   )
 }
 
