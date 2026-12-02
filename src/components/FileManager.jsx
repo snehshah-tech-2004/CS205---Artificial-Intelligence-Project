@@ -1,6 +1,21 @@
 import { useState, useRef, useEffect } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 import { useLanguage } from '../i18n/LanguageContext'
+import { CardHeader } from './Ui'
+
+function Section({ emoji, title, intro, children }) {
+  return (
+    <section className="rounded-2xl border border-black/5 bg-gray-50/70 p-4 dark:border-white/10 dark:bg-white/5 sm:p-5">
+      <h3 className="flex items-center gap-2 text-base font-bold text-gray-900 dark:text-white">
+        <span aria-hidden="true">{emoji}</span>
+        {title}
+      </h3>
+      {intro && <p className="mb-4 mt-1 text-sm text-gray-500 dark:text-gray-400">{intro}</p>}
+      {!intro && <div className="mb-3" />}
+      {children}
+    </section>
+  )
+}
 
 function FileManager() {
   const { t } = useLanguage()
@@ -45,7 +60,7 @@ function FileManager() {
   const handleImport = (jsonString = importText) => {
     setImportError('')
     setImportSuccess(false)
-    
+
     if (!jsonString.trim()) {
       setImportError(t('file.errEmpty'))
       return
@@ -71,41 +86,28 @@ function FileManager() {
   }
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
-      <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-4">
-        {t('tab.data')}
-      </h2>
+    <div className="card">
+      <CardHeader emoji="🗂️" title={t('tab.data')} />
 
-      <div className="space-y-4">
-        <div>
-          <h3 className="text-lg font-medium text-gray-700 dark:text-gray-200 mb-2">{t('file.autoTitle')}</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
-            {t('file.autoIntro')}
-          </p>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Section emoji="💾" title={t('file.autoTitle')} intro={t('file.autoIntro')}>
           {fileHandle ? (
-            <div className="mb-3 p-3 bg-green-50 border border-green-200 rounded-lg dark:bg-green-950/40 dark:border-green-800">
-              <p className="text-sm text-green-700 dark:text-green-300">
+            <div className="mb-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
+              <p>
                 <strong>{t('file.autoOn')}</strong> {fileHandle.name || t('file.fileSelected')}
               </p>
-              {fileStatus === 'saving' && (
-                <p className="text-xs text-green-600 dark:text-green-300 mt-1">{t('file.saving')}</p>
-              )}
-              {fileStatus === 'saved' && (
-                <p className="text-xs text-green-600 dark:text-green-300 mt-1">{t('file.saved')}</p>
-              )}
-              {fileStatus === 'error' && (
-                <p className="text-xs text-red-600 dark:text-red-300 mt-1">{t('file.saveError')}</p>
-              )}
+              {fileStatus === 'saving' && <p className="mt-1 text-xs">{t('file.saving')}</p>}
+              {fileStatus === 'saved' && <p className="mt-1 text-xs">{t('file.saved')}</p>}
+              {fileStatus === 'error' && <p className="mt-1 text-xs text-red-600 dark:text-red-300">{t('file.saveError')}</p>}
             </div>
           ) : (
-            <div className="mb-3 p-3 bg-blue-50 border border-blue-200 rounded-lg dark:bg-blue-950/40 dark:border-blue-800">
-              <p className="text-sm text-blue-700 dark:text-blue-300">
-                {t('file.autoOff')}
-              </p>
+            <div className="mb-3 rounded-xl bg-sky-50 p-3 text-sm text-sky-800 dark:bg-sky-950/40 dark:text-sky-300">
+              {t('file.autoOff')}
             </div>
           )}
-          <div className="flex flex-col sm:flex-row gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <button
+              type="button"
               onClick={async () => {
                 const success = await setupFileHandle()
                 if (success) {
@@ -113,11 +115,12 @@ function FileManager() {
                   setTimeout(() => setImportSuccess(false), 3000)
                 }
               }}
-              className="flex-1 min-h-[44px] bg-indigo-600 text-white py-3 px-4 rounded-lg hover:bg-indigo-700 transition-colors font-medium"
+              className="btn-primary flex-1"
             >
               {fileHandle ? t('file.change') : t('file.setup')}
             </button>
             <button
+              type="button"
               onClick={async () => {
                 const success = await loadFromFile()
                 if (success) {
@@ -125,96 +128,21 @@ function FileManager() {
                   setTimeout(() => setImportSuccess(false), 3000)
                 }
               }}
-              className="flex-1 min-h-[44px] bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium"
+              className="btn-ghost flex-1"
             >
               {t('file.load')}
             </button>
           </div>
-        </div>
+        </Section>
 
-        <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
-          <h3 className="text-lg font-medium text-gray-700 dark:text-gray-200 mb-2">{t('file.exportTitle')}</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
-            {t('file.exportIntro')}
-          </p>
-          <button
-            onClick={handleExport}
-            className="w-full min-h-[44px] bg-indigo-600 text-white py-3 px-4 rounded-lg hover:bg-indigo-700 transition-colors font-medium"
-          >
+        <Section emoji="⬇️" title={t('file.exportTitle')} intro={t('file.exportIntro')}>
+          <button type="button" onClick={handleExport} className="btn-primary w-full">
             {t('file.exportBtn')}
           </button>
-        </div>
 
-        <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
-          <h3 className="text-lg font-medium text-gray-700 dark:text-gray-200 mb-2">{t('file.importTitle')}</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
-            {t('file.importIntro')}
-          </p>
-          
-          <div className="mb-3">
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={handleFileSelect}
-              accept=".json"
-              className="hidden"
-            />
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className="w-full min-h-[44px] bg-gray-600 text-white py-3 px-4 rounded-lg hover:bg-gray-700 dark:bg-gray-600 dark:hover:bg-gray-500 transition-colors font-medium mb-2"
-            >
-              {t('file.selectFile')}
-            </button>
-          </div>
-
-          <div className="mb-3">
-            <label htmlFor="importText" className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
-              {t('file.pasteLabel')}
-            </label>
-            <textarea
-              id="importText"
-              value={importText}
-              onChange={(e) => setImportText(e.target.value)}
-              placeholder='{"moodEntries": [...] }'
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent font-mono text-sm bg-white text-gray-800 dark:bg-gray-900 dark:text-gray-100 dark:border-gray-600 placeholder:text-gray-400 dark:placeholder:text-gray-500"
-              rows="8"
-            />
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-2">
-            <button
-              onClick={() => handleImport()}
-              className="flex-1 min-h-[44px] bg-green-600 text-white py-3 px-4 rounded-lg hover:bg-green-700 transition-colors font-medium"
-            >
-              {t('file.importTitle')}
-            </button>
-            <button
-              onClick={handleClear}
-              className="flex-1 min-h-[44px] bg-red-600 text-white py-3 px-4 rounded-lg hover:bg-red-700 transition-colors font-medium"
-            >
-              {t('file.clear')}
-            </button>
-          </div>
-
-          {importError && (
-            <div className="mt-2 p-3 bg-red-50 border border-red-200 rounded-lg dark:bg-red-950/40 dark:border-red-800">
-              <p className="text-sm text-red-600 dark:text-red-300">{importError}</p>
-            </div>
-          )}
-
-          {importSuccess && (
-            <div className="mt-2 p-3 bg-green-50 border border-green-200 rounded-lg dark:bg-green-950/40 dark:border-green-800">
-              <p className="text-sm text-green-600 dark:text-green-300">{t('file.success')}</p>
-            </div>
-          )}
-        </div>
-
-        <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
-          <h3 className="text-lg font-medium text-gray-700 dark:text-gray-200 mb-2">{t('file.formatTitle')}</h3>
-          <p className="text-xs text-gray-600 dark:text-gray-300 mb-2">
-            {t('file.formatIntro')}
-          </p>
-          <pre className="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200 p-3 rounded text-xs overflow-x-auto">
+          <h4 className="mb-2 mt-5 text-sm font-bold text-gray-900 dark:text-white">{t('file.formatTitle')}</h4>
+          <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">{t('file.formatIntro')}</p>
+          <pre className="overflow-x-auto rounded-xl bg-gray-900 p-3 text-xs text-gray-100">
 {`{
   "moodEntries": [
     {
@@ -227,6 +155,57 @@ function FileManager() {
   ]
 }`}
           </pre>
+        </Section>
+
+        <div className="lg:col-span-2">
+          <Section emoji="⬆️" title={t('file.importTitle')} intro={t('file.importIntro')}>
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleFileSelect}
+              accept=".json"
+              className="hidden"
+            />
+            <button type="button" onClick={() => fileInputRef.current?.click()} className="btn-ghost mb-4 w-full sm:w-auto">
+              {t('file.selectFile')}
+            </button>
+
+            <label htmlFor="importText" className="field-label">
+              {t('file.pasteLabel')}
+            </label>
+            <textarea
+              id="importText"
+              value={importText}
+              onChange={(e) => setImportText(e.target.value)}
+              placeholder='{"moodEntries": [...] }'
+              className="field mb-4 font-mono text-sm"
+              rows="6"
+            />
+
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <button type="button" onClick={() => handleImport()} className="btn-primary flex-1">
+                {t('file.importTitle')}
+              </button>
+              <button
+                type="button"
+                onClick={handleClear}
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl bg-red-600 px-4 py-2.5 font-semibold text-white hover:bg-red-700"
+              >
+                {t('file.clear')}
+              </button>
+            </div>
+
+            {importError && (
+              <p role="alert" className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">
+                {importError}
+              </p>
+            )}
+            {importSuccess && (
+              <p className="mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                {t('file.success')}
+              </p>
+            )}
+          </Section>
         </div>
       </div>
     </div>

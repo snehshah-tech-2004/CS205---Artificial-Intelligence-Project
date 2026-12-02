@@ -2,14 +2,9 @@ import { useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { decryptText, encryptText } from '../utils/crypto'
+import { CardHeader } from './Ui'
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024
-
-const inputClass =
-  'w-full min-h-[44px] px-3 py-2 rounded-lg border border-gray-300 bg-white text-gray-800 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100'
-
-const buttonClass =
-  'min-h-[44px] px-4 rounded-lg font-medium bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors'
 
 function EncryptedBackup() {
   const { t } = useLanguage()
@@ -89,71 +84,85 @@ function EncryptedBackup() {
     }
   }
 
+  const panel =
+    'rounded-2xl border border-black/5 bg-gray-50/70 p-4 dark:border-white/10 dark:bg-white/5 sm:p-5'
+
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
-      <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-2">{t('backup.title')}</h2>
-      <p className="text-gray-600 dark:text-gray-300 mb-6">{t('backup.intro')}</p>
+    <div className="card">
+      <CardHeader emoji="🔐" title={t('backup.title')} subtitle={t('backup.intro')} />
 
-      <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-3">{t('backup.exportTitle')}</h3>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-        <label className="text-sm text-gray-700 dark:text-gray-300">
-          {t('backup.password')}
-          <input
-            type="password"
-            autoComplete="new-password"
-            value={exportPassword}
-            onChange={(e) => setExportPassword(e.target.value)}
-            className={`${inputClass} mt-1`}
-          />
-        </label>
-        <label className="text-sm text-gray-700 dark:text-gray-300">
-          {t('backup.confirm')}
-          <input
-            type="password"
-            autoComplete="new-password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            className={`${inputClass} mt-1`}
-          />
-        </label>
-      </div>
-      <button onClick={handleExport} disabled={busy} className={`${buttonClass} mb-8`}>
-        {busy ? t('backup.wait') : t('backup.download')}
-      </button>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className={panel}>
+          <h3 className="mb-4 flex items-center gap-2 text-base font-bold text-gray-900 dark:text-white">
+            <span aria-hidden="true">⬇️</span>
+            {t('backup.exportTitle')}
+          </h3>
+          <div className="mb-4 space-y-3">
+            <label className="block">
+              <span className="field-label">{t('backup.password')}</span>
+              <input
+                type="password"
+                autoComplete="new-password"
+                value={exportPassword}
+                onChange={(e) => setExportPassword(e.target.value)}
+                className="field"
+              />
+            </label>
+            <label className="block">
+              <span className="field-label">{t('backup.confirm')}</span>
+              <input
+                type="password"
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="field"
+              />
+            </label>
+          </div>
+          <button type="button" onClick={handleExport} disabled={busy} className="btn-primary w-full">
+            {busy ? t('backup.wait') : t('backup.download')}
+          </button>
+        </section>
 
-      <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-3">{t('backup.importTitle')}</h3>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-        <label className="text-sm text-gray-700 dark:text-gray-300">
-          {t('backup.file')}
-          <input
-            type="file"
-            accept=".json,application/json"
-            onChange={(e) => setFile(e.target.files[0] || null)}
-            className="block w-full mt-1 text-sm text-gray-700 dark:text-gray-200"
-          />
-        </label>
-        <label className="text-sm text-gray-700 dark:text-gray-300">
-          {t('backup.importPassword')}
-          <input
-            type="password"
-            autoComplete="off"
-            value={importPassword}
-            onChange={(e) => setImportPassword(e.target.value)}
-            className={`${inputClass} mt-1`}
-          />
-        </label>
+        <section className={panel}>
+          <h3 className="mb-4 flex items-center gap-2 text-base font-bold text-gray-900 dark:text-white">
+            <span aria-hidden="true">⬆️</span>
+            {t('backup.importTitle')}
+          </h3>
+          <div className="mb-4 space-y-3">
+            <label className="block">
+              <span className="field-label">{t('backup.file')}</span>
+              <input
+                type="file"
+                accept=".json,application/json"
+                onChange={(e) => setFile(e.target.files[0] || null)}
+                className="block w-full text-sm text-gray-700 file:mr-3 file:min-h-[44px] file:cursor-pointer file:rounded-xl file:border-0 file:bg-indigo-50 file:px-4 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100 dark:text-gray-200 dark:file:bg-indigo-950/60 dark:file:text-indigo-200"
+              />
+            </label>
+            <label className="block">
+              <span className="field-label">{t('backup.importPassword')}</span>
+              <input
+                type="password"
+                autoComplete="off"
+                value={importPassword}
+                onChange={(e) => setImportPassword(e.target.value)}
+                className="field"
+              />
+            </label>
+          </div>
+          <button type="button" onClick={handleImport} disabled={busy} className="btn-primary w-full">
+            {busy ? t('backup.wait') : t('backup.decrypt')}
+          </button>
+        </section>
       </div>
-      <button onClick={handleImport} disabled={busy} className={buttonClass}>
-        {busy ? t('backup.wait') : t('backup.decrypt')}
-      </button>
 
       {error && (
-        <p role="alert" className="mt-4 text-sm text-amber-700 dark:text-amber-300">
+        <p role="alert" className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
           {error}
         </p>
       )}
       {message && (
-        <p aria-live="polite" className="mt-4 text-sm text-green-700 dark:text-green-300">
+        <p aria-live="polite" className="mt-4 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
           {message}
         </p>
       )}

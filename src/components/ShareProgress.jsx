@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { dayNumber, parseDate, toKey } from '../utils/analytics'
+import { CardHeader } from './Ui'
 
 const DAYS = 30
 
@@ -47,14 +48,10 @@ function ShareProgress() {
   }
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
-      <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-1">{t('share.title')}</h2>
-      <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">{t('share.intro')}</p>
+    <div className="card">
+      <CardHeader emoji="🔗" title={t('share.title')} subtitle={t('share.intro')} />
 
-      <button
-        onClick={handleShare}
-        className="min-h-[44px] px-4 rounded-lg font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition-colors"
-      >
+      <button type="button" onClick={handleShare} className="btn-primary">
         {t('share.button')}
       </button>
 

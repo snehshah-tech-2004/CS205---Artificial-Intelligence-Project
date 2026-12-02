@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
+import { CardHeader } from './Ui'
 import { useLanguage } from '../i18n/LanguageContext'
 import { dailyAverages, formatKey, toKey } from '../utils/analytics'
 
@@ -60,11 +61,12 @@ function MoodHeatmap() {
   }, [weeks])
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
-      <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-1">{t('heatmap.title')}</h2>
-      <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
-        {t(logged === 1 ? 'heatmap.summary1' : 'heatmap.summaryN', { n: logged })}
-      </p>
+    <div className="card">
+      <CardHeader
+        emoji="🗓️"
+        title={t('heatmap.title')}
+        subtitle={t(logged === 1 ? 'heatmap.summary1' : 'heatmap.summaryN', { n: logged })}
+      />
 
       <div ref={scrollRef} className="overflow-x-auto pb-2">
         <div style={{ width: 'max-content' }}>

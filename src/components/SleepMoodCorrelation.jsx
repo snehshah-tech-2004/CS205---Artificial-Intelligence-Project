@@ -3,6 +3,7 @@ import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, Responsive
 import { useHealthData } from '../context/HealthDataContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { dailyAverages } from '../utils/analytics'
+import { CardHeader } from './Ui'
 
 const MIN_DAYS = 5
 
@@ -54,9 +55,8 @@ function SleepMoodCorrelation() {
   }
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
-      <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-1">{t('corr.title')}</h2>
-      <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">{t('corr.intro')}</p>
+    <div className="card">
+      <CardHeader emoji="🌙" title={t('corr.title')} subtitle={t('corr.intro')} />
 
       <p className="mb-2 p-3 rounded-lg bg-indigo-50 text-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-200">
         {insight}
