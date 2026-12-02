@@ -4,11 +4,30 @@
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  min-height: 100vh;
+  font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', 'Noto Sans Gujarati', system-ui,
+    -apple-system, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  color: #111827;
+  background-color: #f6f7fb;
+  background-image:
+    radial-gradient(60rem 28rem at 8% -8%, rgb(var(--accent-200) / 0.55), transparent 60%),
+    radial-gradient(50rem 28rem at 100% 0%, rgb(var(--accent-100) / 0.8), transparent 60%);
+  background-attachment: fixed;
+}
+
+.dark body {
+  color: #f3f4f6;
+  background-color: #0b1020;
+  background-image:
+    radial-gradient(60rem 28rem at 8% -8%, rgb(var(--accent-900) / 0.5), transparent 60%),
+    radial-gradient(50rem 28rem at 100% 0%, rgb(var(--accent-950) / 0.7), transparent 60%);
+}
+
+::selection {
+  background: rgb(var(--accent-200));
+  color: #111827;
 }
 
 /* Default accent: indigo. The "indigo" classes in Tailwind read these variables. */
@@ -117,4 +136,60 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ---------- Design system ---------- */
+@layer components {
+  .icon-btn {
+    @apply inline-flex h-11 min-w-[2.75rem] items-center justify-center gap-1.5 rounded-xl border border-black/5 bg-white/70 px-2.5 text-sm font-semibold text-gray-700 shadow-sm hover:bg-white dark:border-white/10 dark:bg-gray-800/70 dark:text-gray-200 dark:hover:bg-gray-700;
+  }
+
+  .popover {
+    @apply absolute z-50 mt-2 origin-top-right rounded-2xl border border-black/5 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-gray-800;
+  }
+
+  .card {
+    @apply rounded-2xl border border-black/5 bg-white p-4 shadow-soft sm:p-6 dark:border-white/10 dark:bg-gray-800;
+  }
+}
+
+/* Upgrades every existing card (they all use rounded-lg + shadow-lg) until each is restyled */
+.shadow-lg.rounded-lg {
+  border-radius: 1.25rem;
+  border: 1px solid rgb(0 0 0 / 0.05);
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px -8px rgb(16 24 40 / 0.1);
+}
+
+.dark .shadow-lg.rounded-lg {
+  border-color: rgb(255 255 255 / 0.08);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px -10px rgb(0 0 0 / 0.5);
+}
+
+button,
+select,
+input,
+textarea {
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: ease;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+button.bg-indigo-600:not(:disabled) {
+  box-shadow: 0 8px 18px -8px rgb(var(--accent-600) / 0.6);
+}
+
+button.bg-indigo-600:not(:disabled):hover {
+  box-shadow: 0 10px 22px -8px rgb(var(--accent-600) / 0.7);
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  border-color: rgb(var(--accent-500));
+  box-shadow: 0 0 0 3px rgb(var(--accent-500) / 0.3);
 }

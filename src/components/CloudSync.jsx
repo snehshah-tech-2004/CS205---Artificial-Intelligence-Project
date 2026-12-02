@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { doc, getDoc, setDoc } from 'firebase/firestore'
 import { signOut } from 'firebase/auth'
 import { auth, db } from '../firebase'
 import { useHealthData } from '../context/HealthDataContext'
 import { useLanguage } from '../i18n/LanguageContext'
+import { useDismiss } from '../utils/useDismiss'
+import { Icon } from './Icons'
 
 const LOCAL_KEY = 'healthTrackingData'
 const SYNCED_UID_KEY = 'syncedUid'
@@ -30,6 +32,9 @@ function CloudSync({ user }) {
   const [status, setStatus] = useState('loading')
   const [ready, setReady] = useState(false)
   const [online, setOnline] = useState(navigator.onLine)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef(null)
+  useDismiss(menuRef, menuOpen, () => setMenuOpen(false))
 
   useEffect(() => {
     const goOnline = () => setOnline(true)
@@ -142,17 +147,52 @@ function CloudSync({ user }) {
     return t('sync.synced')
   }
 
+  const dotClass = () => {
+    if (status === 'error') return 'bg-red-500'
+    if (status === 'loading' || status === 'saving') return 'bg-amber-400 animate-pulse'
+    if (!online) return 'bg-gray-400'
+    return 'bg-emerald-500'
+  }
+
+  const initial = (user.displayName || user.email || '?').trim().charAt(0).toUpperCase()
+
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-600 dark:text-gray-300">
-      <span className="break-all">{user.email}</span>
-      <span aria-live="polite">• {statusText()}</span>
+    <div ref={menuRef} className="relative">
       <button
         type="button"
-        onClick={handleSignOut}
-        className="min-h-[44px] px-3 font-medium text-indigo-600 hover:underline dark:text-indigo-300"
+        onClick={() => setMenuOpen((value) => !value)}
+        aria-expanded={menuOpen}
+        aria-haspopup="true"
+        aria-label={t('header.account')}
+        title={statusText()}
+        className="relative flex h-11 w-11 items-center justify-center rounded-full bg-indigo-600 text-base font-bold text-white"
       >
-        {t('sync.signOut')}
+        {initial}
+        <span
+          className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white dark:border-gray-900 ${dotClass()}`}
+        />
       </button>
+
+      {menuOpen && (
+        <div className="popover right-0 w-64 animate-pop">
+          <div className="px-3 py-2.5">
+            <p className="break-all text-sm font-semibold text-gray-900 dark:text-gray-100">{user.email}</p>
+            <p aria-live="polite" className="mt-1 flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+              <span className={`h-2 w-2 rounded-full ${dotClass()}`} />
+              {statusText()}
+            </p>
+          </div>
+          <div className="my-1 h-px bg-black/5 dark:bg-white/10" />
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
+          >
+            <Icon name="logout" className="h-4 w-4" />
+            {t('sync.signOut')}
+          </button>
+        </div>
+      )}
     </div>
   )
 }
