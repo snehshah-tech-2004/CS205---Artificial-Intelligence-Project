@@ -15,7 +15,7 @@ const list = (value) => (Array.isArray(value) ? value : [])
 const mergeById = (local, cloud) =>
   [...new Map([...cloud, ...local].map((item) => [item.id, item])).values()]
 
-function CloudSync({ user }) {
+function CloudSync({ user, children }) {
   const { t } = useLanguage()
   const {
     moodEntries,
@@ -174,7 +174,7 @@ function CloudSync({ user }) {
       </button>
 
       {menuOpen && (
-        <div className="popover right-0 w-64 animate-pop">
+        <div className="popover right-0 max-h-[80vh] w-72 max-w-[calc(100vw-2rem)] animate-pop overflow-y-auto">
           <div className="px-3 py-2.5">
             <p className="break-all text-sm font-semibold text-gray-900 dark:text-gray-100">{user.email}</p>
             <p aria-live="polite" className="mt-1 flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
@@ -183,6 +183,7 @@ function CloudSync({ user }) {
             </p>
           </div>
           <div className="my-1 h-px bg-black/5 dark:bg-white/10" />
+          {children && <div className="sm:hidden">{children}</div>}
           <button
             type="button"
             onClick={handleSignOut}

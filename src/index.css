@@ -216,3 +216,40 @@ select:focus-visible {
 .dark .field {
   color-scheme: dark;
 }
+.card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* Aurora: slow drifting colour glow behind the whole app */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40rem 30rem at 20% 25%, rgb(var(--accent-300) / 0.3), transparent 60%),
+    radial-gradient(36rem 28rem at 80% 10%, rgb(var(--accent-200) / 0.45), transparent 60%),
+    radial-gradient(40rem 30rem at 60% 90%, rgb(var(--accent-100) / 0.55), transparent 60%);
+  filter: blur(40px);
+  animation: aurora 26s ease-in-out infinite alternate;
+}
+
+.dark body::before {
+  background:
+    radial-gradient(40rem 30rem at 20% 25%, rgb(var(--accent-700) / 0.28), transparent 60%),
+    radial-gradient(36rem 28rem at 80% 10%, rgb(var(--accent-800) / 0.32), transparent 60%),
+    radial-gradient(40rem 30rem at 60% 90%, rgb(var(--accent-900) / 0.4), transparent 60%);
+}
+
+@keyframes aurora {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-4%, 3%, 0) scale(1.1); }
+}

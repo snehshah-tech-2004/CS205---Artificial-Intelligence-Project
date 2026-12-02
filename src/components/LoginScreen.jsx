@@ -86,7 +86,7 @@ function LoginScreen() {
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
-      <div className="grid w-full max-w-4xl animate-fade-up overflow-hidden rounded-3xl border border-black/5 bg-white shadow-2xl dark:border-white/10 dark:bg-gray-800 md:grid-cols-2">
+      <div className="grid w-full max-w-4xl grid-cols-1 animate-fade-up overflow-hidden rounded-3xl border border-black/5 bg-white shadow-2xl dark:border-white/10 dark:bg-gray-800 md:grid-cols-2">
         <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-indigo-500 via-indigo-600 to-indigo-800 p-10 text-white md:flex">
           <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
           <div className="pointer-events-none absolute -bottom-24 -left-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />

@@ -85,13 +85,13 @@ function EncryptedBackup() {
   }
 
   const panel =
-    'rounded-2xl border border-black/5 bg-gray-50/70 p-4 dark:border-white/10 dark:bg-white/5 sm:p-5'
+    'min-w-0 rounded-2xl border border-black/5 bg-gray-50/70 p-4 dark:border-white/10 dark:bg-white/5 sm:p-5'
 
   return (
     <div className="card">
       <CardHeader emoji="🔐" title={t('backup.title')} subtitle={t('backup.intro')} />
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section className={panel}>
           <h3 className="mb-4 flex items-center gap-2 text-base font-bold text-gray-900 dark:text-white">
             <span aria-hidden="true">⬇️</span>

@@ -5,7 +5,7 @@ import { CardHeader } from './Ui'
 
 function Section({ emoji, title, intro, children }) {
   return (
-    <section className="rounded-2xl border border-black/5 bg-gray-50/70 p-4 dark:border-white/10 dark:bg-white/5 sm:p-5">
+    <section className="min-w-0 rounded-2xl border border-black/5 bg-gray-50/70 p-4 dark:border-white/10 dark:bg-white/5 sm:p-5">
       <h3 className="flex items-center gap-2 text-base font-bold text-gray-900 dark:text-white">
         <span aria-hidden="true">{emoji}</span>
         {title}
@@ -89,7 +89,7 @@ function FileManager() {
     <div className="card">
       <CardHeader emoji="🗂️" title={t('tab.data')} />
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Section emoji="💾" title={t('file.autoTitle')} intro={t('file.autoIntro')}>
           {fileHandle ? (
             <div className="mb-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
@@ -142,7 +142,7 @@ function FileManager() {
 
           <h4 className="mb-2 mt-5 text-sm font-bold text-gray-900 dark:text-white">{t('file.formatTitle')}</h4>
           <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">{t('file.formatIntro')}</p>
-          <pre className="overflow-x-auto rounded-xl bg-gray-900 p-3 text-xs text-gray-100">
+          <pre className="max-w-full overflow-x-auto rounded-xl bg-gray-900 p-3 text-xs text-gray-100">
 {`{
   "moodEntries": [
     {
@@ -157,7 +157,7 @@ function FileManager() {
           </pre>
         </Section>
 
-        <div className="lg:col-span-2">
+        <div className="min-w-0 lg:col-span-2">
           <Section emoji="⬆️" title={t('file.importTitle')} intro={t('file.importIntro')}>
             <input
               type="file"

@@ -84,7 +84,7 @@ function ReminderSettings() {
 
   return (
     <div className="card">
-      <div className="grid items-center gap-5 lg:grid-cols-[1fr_auto]">
+      <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-[1fr_auto]">
         <div className="[&>div]:mb-0">
           <CardHeader emoji="🔔" title={t('reminder.title')} subtitle={t('reminder.intro')} />
         </div>

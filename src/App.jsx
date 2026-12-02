@@ -26,6 +26,7 @@ import EncryptedBackup from './components/EncryptedBackup'
 import ThemePicker from './components/ThemePicker'
 import LanguagePicker from './components/LanguagePicker'
 import { Icon } from './components/Icons'
+import MobileSettings from './components/MobileSettings'
 import { ToastProvider } from './components/Toast'
 import TodayOverview from './components/TodayOverview'
 
@@ -110,28 +111,36 @@ function MainApp({ user }) {
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-              <LanguagePicker />
-              <ThemePicker />
-              <button
-                type="button"
-                onClick={() => setShowTour(true)}
-                aria-label={t('header.tour')}
-                title={t('header.tour')}
-                className="icon-btn"
-              >
-                <Icon name="help" className="h-5 w-5" />
-              </button>
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-pressed={isDark}
-                aria-label={isDark ? t('header.lightMode') : t('header.darkMode')}
-                title={isDark ? t('header.lightMode') : t('header.darkMode')}
-                className="icon-btn"
-              >
-                <Icon name={isDark ? 'sun' : 'moon'} className="h-5 w-5" />
-              </button>
-              <CloudSync user={user} />
+              <div className="hidden items-center gap-2 sm:flex">
+                <LanguagePicker />
+                <ThemePicker />
+                <button
+                  type="button"
+                  onClick={() => setShowTour(true)}
+                  aria-label={t('header.tour')}
+                  title={t('header.tour')}
+                  className="icon-btn"
+                >
+                  <Icon name="help" className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-pressed={isDark}
+                  aria-label={isDark ? t('header.lightMode') : t('header.darkMode')}
+                  title={isDark ? t('header.lightMode') : t('header.darkMode')}
+                  className="icon-btn"
+                >
+                  <Icon name={isDark ? 'sun' : 'moon'} className="h-5 w-5" />
+                </button>
+              </div>
+              <CloudSync user={user}>
+                <MobileSettings
+                  isDark={isDark}
+                  onToggleDark={toggleTheme}
+                  onTour={() => setShowTour(true)}
+                />
+              </CloudSync>
             </div>
           </div>
         </header>

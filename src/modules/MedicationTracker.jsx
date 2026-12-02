@@ -117,7 +117,7 @@ function MedicationTracker() {
     <div className="card">
       <CardHeader emoji="💊" title={t('med.title')} />
 
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <div>
 
       <p className="mb-2 text-xl font-bold text-indigo-700 dark:text-indigo-300">
@@ -196,7 +196,7 @@ function MedicationTracker() {
 
         </div>
 
-        <div>
+        <div className="min-w-0">
       <h3 className="mb-3 text-base font-bold text-gray-900 dark:text-white">{t('med.addTitle')}</h3>
 
       <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
