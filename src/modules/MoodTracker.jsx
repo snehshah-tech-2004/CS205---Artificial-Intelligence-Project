@@ -4,8 +4,9 @@ import { useLanguage } from '../i18n/LanguageContext'
 import { getTodayFormatted } from '../utils/helpers'
 import { MOOD_EMOJI } from '../utils/moods'
 import { TAGS } from '../utils/tags'
-import TagChips from '../components/TagChips'
 import { useToast } from '../components/Toast'
+import { useBreathing } from '../components/BreathingContext'
+import TagChips from '../components/TagChips'
 import { CardHeader, DeleteButton, EmptyState, EntryRow, ShowMore } from '../components/Ui'
 
 const NOTE_MAX = 500
@@ -14,6 +15,7 @@ const LIMIT = 3
 function MoodTracker() {
   const { t } = useLanguage()
   const toast = useToast()
+  const openBreathing = useBreathing()
   const { moodEntries, addMoodEntry, deleteMoodEntry, updateMoodEntry } = useHealthData()
   const [selectedMood, setSelectedMood] = useState(null)
   const [note, setNote] = useState('')
@@ -21,6 +23,7 @@ function MoodTracker() {
   const [editingId, setEditingId] = useState(null)
   const [editText, setEditText] = useState('')
   const [expanded, setExpanded] = useState(false)
+  const [suggestBreathing, setSuggestBreathing] = useState(false)
 
   const handleSubmit = () => {
     if (!selectedMood) return
@@ -38,6 +41,7 @@ function MoodTracker() {
     }
 
     addMoodEntry(newEntry)
+    setSuggestBreathing(selectedMood <= 2)
     setSelectedMood(null)
     setNote('')
     setTags([])
@@ -124,6 +128,30 @@ function MoodTracker() {
       <button type="button" onClick={handleSubmit} disabled={!selectedMood} className="btn-primary mb-6 w-full">
         {t('mood.save')}
       </button>
+
+      {suggestBreathing && (
+        <div className="mb-6 animate-fade-up rounded-2xl bg-sky-50 p-4 dark:bg-sky-950/30">
+          <p className="flex items-start gap-3 text-sm font-medium text-sky-900 dark:text-sky-200">
+            <span aria-hidden="true" className="text-2xl leading-none">🌬️</span>
+            {t('breathe.suggest')}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setSuggestBreathing(false)
+                openBreathing()
+              }}
+              className="btn-primary"
+            >
+              {t('breathe.try')}
+            </button>
+            <button type="button" onClick={() => setSuggestBreathing(false)} className="btn-ghost">
+              {t('breathe.later')}
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="space-y-2">
         {moodEntries.length === 0 ? (

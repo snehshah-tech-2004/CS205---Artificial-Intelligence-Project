@@ -4,6 +4,7 @@ import { useLanguage } from '../i18n/LanguageContext'
 import { getTodayFormatted } from '../utils/helpers'
 import { MOOD_EMOJI } from '../utils/moods'
 import { useToast } from './Toast'
+import { useBreathing } from './BreathingContext'
 import { Icon } from './Icons'
 
 const TABS = [
@@ -16,6 +17,7 @@ const TABS = [
 function QuickLog({ onNavigate }) {
   const { t } = useLanguage()
   const toast = useToast()
+  const openBreathing = useBreathing()
   const { addMoodEntry, addWaterEntry } = useHealthData()
   const [open, setOpen] = useState(false)
   const dialogRef = useRef(null)
@@ -46,7 +48,7 @@ function QuickLog({ onNavigate }) {
   }
 
   const logMood = (mood) => {
-    addMoodEntry({ ...stamp(), mood, note: '' })
+    addMoodEntry({ ...stamp(), mood, note: '', tags: [] })
     toast(t('toast.mood'))
     setOpen(false)
   }
@@ -60,6 +62,11 @@ function QuickLog({ onNavigate }) {
   const go = (id) => {
     onNavigate(id)
     setOpen(false)
+  }
+
+  const breathe = () => {
+    setOpen(false)
+    openBreathing()
   }
 
   const handleKeyDown = (event) => {
@@ -140,7 +147,7 @@ function QuickLog({ onNavigate }) {
             </div>
 
             <p className="field-label">{t('quick.water')}</p>
-            <div className="mb-5 grid grid-cols-2 gap-2">
+            <div className="mb-3 grid grid-cols-2 gap-2">
               <button type="button" onClick={() => logWater(250)} className="chip">
                 💧 {t('water.add250')}
               </button>
@@ -148,6 +155,10 @@ function QuickLog({ onNavigate }) {
                 💧💧 {t('water.add500')}
               </button>
             </div>
+
+            <button type="button" onClick={breathe} className="chip mb-5 w-full">
+              🌬️ {t('breathe.quick')}
+            </button>
 
             <p className="field-label">{t('quick.goto')}</p>
             <div className="grid grid-cols-2 gap-2">

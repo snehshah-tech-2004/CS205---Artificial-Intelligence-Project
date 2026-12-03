@@ -25,13 +25,15 @@ import CloudSync from './components/CloudSync'
 import EncryptedBackup from './components/EncryptedBackup'
 import ThemePicker from './components/ThemePicker'
 import LanguagePicker from './components/LanguagePicker'
-import { Icon } from './components/Icons'
+import MobileSettings from './components/MobileSettings'
 import Logo from './components/Logo'
+import { Icon } from './components/Icons'
+import { ToastProvider } from './components/Toast'
+import { BreathingProvider } from './components/BreathingContext'
+import TodayOverview from './components/TodayOverview'
+import BreatheCard from './components/BreatheCard'
 import Celebrations from './components/Celebrations'
 import QuickLog from './components/QuickLog'
-import MobileSettings from './components/MobileSettings'
-import { ToastProvider } from './components/Toast'
-import TodayOverview from './components/TodayOverview'
 
 const TABS = [
   { id: 'dashboard', icon: 'dashboard' },
@@ -87,186 +89,189 @@ function MainApp({ user }) {
   return (
     <HealthDataProvider>
       <ToastProvider>
-      <div className="min-h-screen">
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-gray-800 dark:focus:bg-gray-800 dark:focus:text-gray-100"
-        >
-          {t('app.skip')}
-        </a>
-
-        {showTour && <Onboarding onClose={closeTour} />}
-
-        <Celebrations />
-        <QuickLog
-          onNavigate={(id) => {
-            setActiveTab(id)
-            window.scrollTo({ top: 0, behavior: 'smooth' })
-          }}
-        />
-
-        <header className="sticky top-0 z-40 border-b border-black/5 bg-white/70 backdrop-blur-xl dark:border-white/10 dark:bg-gray-900/70">
-          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4">
-            <div className="flex min-w-0 items-center gap-3">
-<Logo className="h-10 w-10 shrink-0" />
-              <div className="min-w-0">
-                <h1 className="truncate text-base font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-lg">
-                  {t('app.title')}
-                </h1>
-                <p className="hidden truncate text-xs text-gray-500 dark:text-gray-400 lg:block">
-                  {t('app.subtitle')}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-              <div className="hidden items-center gap-2 sm:flex">
-                <LanguagePicker />
-                <ThemePicker />
-                <button
-                  type="button"
-                  onClick={() => setShowTour(true)}
-                  aria-label={t('header.tour')}
-                  title={t('header.tour')}
-                  className="icon-btn"
-                >
-                  <Icon name="help" className="h-5 w-5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-pressed={isDark}
-                  aria-label={isDark ? t('header.lightMode') : t('header.darkMode')}
-                  title={isDark ? t('header.lightMode') : t('header.darkMode')}
-                  className="icon-btn"
-                >
-                  <Icon name={isDark ? 'sun' : 'moon'} className="h-5 w-5" />
-                </button>
-              </div>
-              <CloudSync user={user}>
-                <MobileSettings
-                  isDark={isDark}
-                  onToggleDark={toggleTheme}
-                  onTour={() => setShowTour(true)}
-                />
-              </CloudSync>
-            </div>
-          </div>
-        </header>
-
-        <div className="mx-auto max-w-7xl px-4">
-          <nav className="hidden pt-6 sm:block" aria-label={t('nav.main')}>
-            <div
-              role="tablist"
-              aria-label={t('nav.sections')}
-              className="inline-flex rounded-2xl border border-black/5 bg-white/70 p-1 shadow-soft backdrop-blur dark:border-white/10 dark:bg-gray-800/70"
+        <BreathingProvider>
+          <div className="min-h-screen">
+            <a
+              href="#main"
+              className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-gray-800 dark:focus:bg-gray-800 dark:focus:text-gray-100"
             >
-              {TABS.map((tab, index) => (
-                <button
-                  key={tab.id}
-                  id={`tab-${tab.id}`}
-                  role="tab"
-                  aria-selected={activeTab === tab.id}
-                  aria-controls="panel"
-                  tabIndex={activeTab === tab.id ? 0 : -1}
-                  onClick={() => setActiveTab(tab.id)}
-                  onKeyDown={(e) => handleTabKeyDown(e, index)}
-                  className={`flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold ${
-                    activeTab === tab.id
-                      ? 'bg-indigo-600 text-white'
-                      : 'text-gray-600 hover:bg-black/5 dark:text-gray-300 dark:hover:bg-white/10'
-                  }`}
-                >
-                  <Icon name={tab.icon} className="h-4 w-4" />
-                  {t(`tab.${tab.id}`)}
-                </button>
-              ))}
-            </div>
-          </nav>
+              {t('app.skip')}
+            </a>
 
-          <main id="main" tabIndex={-1} className="pb-28 pt-6 sm:pb-12">
-            <div id="panel" role="tabpanel" aria-labelledby={`tab-${activeTab}`}>
-              <div key={activeTab} className="animate-fade-up">
-              {activeTab === 'dashboard' && (
-                  <div className="space-y-6">
-                    <TodayOverview user={user} />
-                    <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2">
-                      <MoodTracker />
-                      <div className="flex flex-col gap-6">
-                        <DailyGraph />
-                        <WeeklyGraph />
-                      </div>
+            {showTour && <Onboarding onClose={closeTour} />}
 
-                      <SleepTracker />
-                      <SleepWeeklyGraph />
+            <Celebrations />
+            <QuickLog
+              onNavigate={(id) => {
+                setActiveTab(id)
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
+            />
 
-                      <WaterTracker />
-                      <WaterWeeklyGraph />
-
-                      <ExerciseTracker />
-                      <ExerciseWeeklyGraph />
-
-                      <MealTracker />
-                      <MealWeeklyGraph />
-
-                      <div className="lg:col-span-2">
-                        <ReminderSettings />
-                      </div>
-                      <div className="lg:col-span-2">
-                        <MedicationTracker />
-                      </div>
-                    </div>
+            <header className="sticky top-0 z-40 border-b border-black/5 bg-white/70 backdrop-blur-xl dark:border-white/10 dark:bg-gray-900/70">
+              <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4">
+                <div className="flex min-w-0 items-center gap-3">
+                  <Logo className="h-10 w-10 shrink-0" />
+                  <div className="min-w-0">
+                    <h1 className="truncate text-base font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-lg">
+                      {t('app.title')}
+                    </h1>
+                    <p className="hidden truncate text-xs text-gray-500 dark:text-gray-400 lg:block">
+                      {t('app.subtitle')}
+                    </p>
                   </div>
-                )}
+                </div>
 
-                {activeTab === 'history' && <HistoryView />}
-
-                {activeTab === 'analytics' && <AnalyticsView />}
-
-                {activeTab === 'data' && (
-                  <div className="space-y-6">
-                    <FileManager />
-                    <EncryptedBackup />
+                <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                  <div className="hidden items-center gap-2 sm:flex">
+                    <LanguagePicker />
+                    <ThemePicker />
+                    <button
+                      type="button"
+                      onClick={() => setShowTour(true)}
+                      aria-label={t('header.tour')}
+                      title={t('header.tour')}
+                      className="icon-btn"
+                    >
+                      <Icon name="help" className="h-5 w-5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={toggleTheme}
+                      aria-pressed={isDark}
+                      aria-label={isDark ? t('header.lightMode') : t('header.darkMode')}
+                      title={isDark ? t('header.lightMode') : t('header.darkMode')}
+                      className="icon-btn"
+                    >
+                      <Icon name={isDark ? 'sun' : 'moon'} className="h-5 w-5" />
+                    </button>
                   </div>
-                )}
+                  <CloudSync user={user}>
+                    <MobileSettings
+                      isDark={isDark}
+                      onToggleDark={toggleTheme}
+                      onTour={() => setShowTour(true)}
+                    />
+                  </CloudSync>
+                </div>
               </div>
-            </div>
-          </main>
-        </div>
+            </header>
 
-        <nav
-          aria-label={t('nav.main')}
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-black/5 bg-white/85 backdrop-blur-xl sm:hidden dark:border-white/10 dark:bg-gray-900/85"
-          style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
-        >
-          <div className="mx-auto grid max-w-md grid-cols-4 px-2 py-1.5">
-            {TABS.map((tab) => {
-              const active = activeTab === tab.id
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  aria-current={active ? 'page' : undefined}
-                  className={`flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold ${
-                    active ? 'text-indigo-600 dark:text-indigo-300' : 'text-gray-500 dark:text-gray-400'
-                  }`}
+            <div className="mx-auto max-w-7xl px-4">
+              <nav className="hidden pt-6 sm:block" aria-label={t('nav.main')}>
+                <div
+                  role="tablist"
+                  aria-label={t('nav.sections')}
+                  className="inline-flex rounded-2xl border border-black/5 bg-white/70 p-1 shadow-soft backdrop-blur dark:border-white/10 dark:bg-gray-800/70"
                 >
-                  <span
-                    className={`flex h-7 w-12 items-center justify-center rounded-full ${
-                      active ? 'bg-indigo-100 dark:bg-indigo-950' : ''
-                    }`}
-                  >
-                    <Icon name={tab.icon} className="h-5 w-5" />
-                  </span>
-                  <span className="max-w-full truncate px-1">{shortLabel(tab.id)}</span>
-                </button>
-              )
-            })}
+                  {TABS.map((tab, index) => (
+                    <button
+                      key={tab.id}
+                      id={`tab-${tab.id}`}
+                      role="tab"
+                      aria-selected={activeTab === tab.id}
+                      aria-controls="panel"
+                      tabIndex={activeTab === tab.id ? 0 : -1}
+                      onClick={() => setActiveTab(tab.id)}
+                      onKeyDown={(e) => handleTabKeyDown(e, index)}
+                      className={`flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold ${
+                        activeTab === tab.id
+                          ? 'bg-indigo-600 text-white'
+                          : 'text-gray-600 hover:bg-black/5 dark:text-gray-300 dark:hover:bg-white/10'
+                      }`}
+                    >
+                      <Icon name={tab.icon} className="h-4 w-4" />
+                      {t(`tab.${tab.id}`)}
+                    </button>
+                  ))}
+                </div>
+              </nav>
+
+              <main id="main" tabIndex={-1} className="pb-28 pt-6 sm:pb-12">
+                <div id="panel" role="tabpanel" aria-labelledby={`tab-${activeTab}`}>
+                  <div key={activeTab} className="animate-fade-up">
+                    {activeTab === 'dashboard' && (
+                      <div className="space-y-6">
+                        <TodayOverview user={user} />
+                        <BreatheCard />
+                        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2">
+                          <MoodTracker />
+                          <div className="flex flex-col gap-6">
+                            <DailyGraph />
+                            <WeeklyGraph />
+                          </div>
+
+                          <SleepTracker />
+                          <SleepWeeklyGraph />
+
+                          <WaterTracker />
+                          <WaterWeeklyGraph />
+
+                          <ExerciseTracker />
+                          <ExerciseWeeklyGraph />
+
+                          <MealTracker />
+                          <MealWeeklyGraph />
+
+                          <div className="lg:col-span-2">
+                            <ReminderSettings />
+                          </div>
+                          <div className="lg:col-span-2">
+                            <MedicationTracker />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {activeTab === 'history' && <HistoryView />}
+
+                    {activeTab === 'analytics' && <AnalyticsView />}
+
+                    {activeTab === 'data' && (
+                      <div className="space-y-6">
+                        <FileManager />
+                        <EncryptedBackup />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </main>
+            </div>
+
+            <nav
+              aria-label={t('nav.main')}
+              className="fixed inset-x-0 bottom-0 z-40 border-t border-black/5 bg-white/85 backdrop-blur-xl sm:hidden dark:border-white/10 dark:bg-gray-900/85"
+              style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+            >
+              <div className="mx-auto grid max-w-md grid-cols-4 px-2 py-1.5">
+                {TABS.map((tab) => {
+                  const active = activeTab === tab.id
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveTab(tab.id)}
+                      aria-current={active ? 'page' : undefined}
+                      className={`flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold ${
+                        active ? 'text-indigo-600 dark:text-indigo-300' : 'text-gray-500 dark:text-gray-400'
+                      }`}
+                    >
+                      <span
+                        className={`flex h-7 w-12 items-center justify-center rounded-full ${
+                          active ? 'bg-indigo-100 dark:bg-indigo-950' : ''
+                        }`}
+                      >
+                        <Icon name={tab.icon} className="h-5 w-5" />
+                      </span>
+                      <span className="max-w-full truncate px-1">{shortLabel(tab.id)}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </nav>
           </div>
-        </nav>
-      </div>
-    </ToastProvider>
+        </BreathingProvider>
+      </ToastProvider>
     </HealthDataProvider>
   )
 }
