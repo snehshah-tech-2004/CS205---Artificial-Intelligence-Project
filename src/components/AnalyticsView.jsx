@@ -5,6 +5,7 @@ import { useLanguage } from '../i18n/LanguageContext'
 import { getTodayFormatted } from '../utils/helpers'
 import { dailyAverages, dayNumber, formatKey, toKey, toKeys } from '../utils/analytics'
 import AiInsights from './AiInsights'
+import Achievements from './Achievements'
 import ShareProgress from './ShareProgress'
 import { MOOD_EMOJI } from '../utils/moods'
 import { axisProps, gridProps, tooltipProps } from '../utils/chartTheme'
@@ -321,6 +322,8 @@ function AnalyticsView() {
           </>
         )}
       </div>
+
+      <Achievements />
 
       <AiInsights />
 

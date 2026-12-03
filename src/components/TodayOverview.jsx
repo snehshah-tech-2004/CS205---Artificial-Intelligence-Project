@@ -4,12 +4,14 @@ import { getTodayFormatted } from '../utils/helpers'
 import { moodEmoji } from '../utils/moods'
 import { useCountUp } from '../utils/useCountUp'
 import ProgressRing from './ProgressRing'
+import { useStreak } from '../utils/streaks'
+import { useDailyGoals } from '../utils/useDailyGoals'
 
-const MOOD_GRADIENTS = {
-  1: 'linear-gradient(135deg, #64748b 0%, #475569 50%, #1e293b 100%)',
-  2: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 50%, #1e3a8a 100%)',
-  4: 'linear-gradient(135deg, #059669 0%, #0f766e 50%, #134e4a 100%)',
-  5: 'linear-gradient(135deg, #d97706 0%, #c2410c 55%, #7c2d12 100%)',
+const MOOD_GLOW = {
+  1: '#94a3b8',
+  2: '#60a5fa',
+  4: '#34d399',
+  5: '#fbbf24',
 }
 
 const sum = (list, field) => list.reduce((total, item) => total + (Number(item[field]) || 0), 0)
@@ -39,6 +41,8 @@ function TodayOverview({ user }) {
   const { moodEntries, sleepEntries, waterEntries, waterGoal, exerciseEntries, mealEntries, calorieGoal } =
     useHealthData()
 
+  const streak = useStreak()
+  const goalsProgress = useDailyGoals()
   const today = getTodayFormatted()
   const onToday = (entries) => entries.filter((entry) => entry.date === today)
 
@@ -57,13 +61,22 @@ function TodayOverview({ user }) {
   const greetingKey = hour < 12 ? 'overview.morning' : hour < 18 ? 'overview.afternoon' : 'overview.evening'
   const name = user?.displayName?.split(' ')[0] || user?.email?.split('@')[0] || ''
   const dateText = new Date().toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric' })
-  const gradient = MOOD_GRADIENTS[rounded]
+  const glow = MOOD_GLOW[rounded]
 
   return (
-    <section
-      className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-indigo-800 p-5 text-white shadow-soft sm:p-7"
-      style={gradient ? { backgroundImage: gradient } : undefined}
-    >
+    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-indigo-700 p-5 text-white shadow-soft sm:p-7">
+      {glow && (
+        <>
+          <div
+            className="pointer-events-none absolute -right-10 -top-10 h-64 w-64 rounded-full opacity-60 blur-3xl transition-colors duration-700"
+            style={{ backgroundColor: glow }}
+          />
+          <div
+            className="pointer-events-none absolute -bottom-16 left-1/4 h-48 w-48 rounded-full opacity-30 blur-3xl transition-colors duration-700"
+            style={{ backgroundColor: glow }}
+          />
+        </>
+      )}
       <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
       <div className="pointer-events-none absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-white/10 blur-3xl" />
 
@@ -74,6 +87,16 @@ function TodayOverview({ user }) {
             {t(greetingKey, { name })}
           </h2>
           <p className="mt-2 max-w-md text-sm text-white/85">{t(`overview.msg.${rounded}`)}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-bold backdrop-blur">
+              <span aria-hidden="true" className={streak.current > 0 ? 'animate-float' : 'grayscale'}>🔥</span>
+              {streak.current > 0 ? t('streak.badge', { n: streak.current }) : t('streak.none')}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-bold backdrop-blur">
+              <span aria-hidden="true">🎯</span>
+              {t('goals.badge', { done: goalsProgress.done, total: goalsProgress.total })}
+            </span>
+          </div>
         </div>
 
         <div className="flex shrink-0 flex-col items-center gap-1">

@@ -26,6 +26,9 @@ import EncryptedBackup from './components/EncryptedBackup'
 import ThemePicker from './components/ThemePicker'
 import LanguagePicker from './components/LanguagePicker'
 import { Icon } from './components/Icons'
+import Logo from './components/Logo'
+import Celebrations from './components/Celebrations'
+import QuickLog from './components/QuickLog'
 import MobileSettings from './components/MobileSettings'
 import { ToastProvider } from './components/Toast'
 import TodayOverview from './components/TodayOverview'
@@ -94,12 +97,18 @@ function MainApp({ user }) {
 
         {showTour && <Onboarding onClose={closeTour} />}
 
+        <Celebrations />
+        <QuickLog
+          onNavigate={(id) => {
+            setActiveTab(id)
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }}
+        />
+
         <header className="sticky top-0 z-40 border-b border-black/5 bg-white/70 backdrop-blur-xl dark:border-white/10 dark:bg-gray-900/70">
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400 to-indigo-600 text-white shadow-md">
-                <Icon name="smile" className="h-6 w-6" />
-              </div>
+<Logo className="h-10 w-10 shrink-0" />
               <div className="min-w-0">
                 <h1 className="truncate text-base font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-lg">
                   {t('app.title')}

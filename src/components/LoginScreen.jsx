@@ -8,6 +8,7 @@ import {
 import { auth, googleProvider } from '../firebase'
 import { useLanguage } from '../i18n/LanguageContext'
 import LanguagePicker from './LanguagePicker'
+import Logo from './Logo'
 
 const KNOWN_ERRORS = [
   'auth/invalid-credential',
@@ -92,9 +93,7 @@ function LoginScreen() {
           <div className="pointer-events-none absolute -bottom-24 -left-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
 
           <div className="relative">
-            <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 text-3xl backdrop-blur">
-              🙂
-            </div>
+<Logo className="mb-6 h-14 w-14" />
             <h1 className="text-3xl font-extrabold tracking-tight">{t('app.title')}</h1>
             <p className="mt-3 text-lg text-white/85">{t('login.tagline')}</p>
           </div>
@@ -114,9 +113,7 @@ function LoginScreen() {
         <div className="p-6 sm:p-10">
           <div className="mb-6 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 md:invisible">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400 to-indigo-600 text-xl">
-                🙂
-              </div>
+<Logo className="h-10 w-10" />
               <p className="text-base font-extrabold text-gray-900 dark:text-white">{t('app.title')}</p>
             </div>
             <LanguagePicker />
