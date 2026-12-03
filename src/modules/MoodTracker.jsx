@@ -3,6 +3,8 @@ import { useHealthData } from '../context/HealthDataContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { getTodayFormatted } from '../utils/helpers'
 import { MOOD_EMOJI } from '../utils/moods'
+import { TAGS } from '../utils/tags'
+import TagChips from '../components/TagChips'
 import { useToast } from '../components/Toast'
 import { CardHeader, DeleteButton, EmptyState, EntryRow, ShowMore } from '../components/Ui'
 
@@ -15,6 +17,7 @@ function MoodTracker() {
   const { moodEntries, addMoodEntry, deleteMoodEntry, updateMoodEntry } = useHealthData()
   const [selectedMood, setSelectedMood] = useState(null)
   const [note, setNote] = useState('')
+  const [tags, setTags] = useState([])
   const [editingId, setEditingId] = useState(null)
   const [editText, setEditText] = useState('')
   const [expanded, setExpanded] = useState(false)
@@ -28,6 +31,7 @@ function MoodTracker() {
       id: Date.now(),
       mood: selectedMood,
       note: note.trim(),
+      tags,
       timestamp: now.toISOString(),
       date: getTodayFormatted(),
       time: now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
@@ -36,6 +40,7 @@ function MoodTracker() {
     addMoodEntry(newEntry)
     setSelectedMood(null)
     setNote('')
+    setTags([])
     toast(t('toast.mood'))
   }
 
@@ -76,6 +81,29 @@ function MoodTracker() {
             </span>
           </button>
         ))}
+      </div>
+
+      <p className="field-label">{t('tags.label')}</p>
+      <div className="mb-4 flex flex-wrap gap-2">
+        {TAGS.map((tag) => {
+          const active = tags.includes(tag.id)
+          return (
+            <button
+              key={tag.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setTags(active ? tags.filter((id) => id !== tag.id) : [...tags, tag.id])}
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold ${
+                active
+                  ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-200'
+                  : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-white/10 dark:bg-white/5 dark:text-gray-300'
+              }`}
+            >
+              <span aria-hidden="true">{tag.emoji}</span>
+              {t(`tag.${tag.id}`)}
+            </button>
+          )
+        })}
       </div>
 
       <label className="mb-4 block">
@@ -127,6 +155,7 @@ function MoodTracker() {
                   </>
                 }
               >
+                <TagChips tags={entry.tags} />
                 {editingId === entry.id ? (
                   <div className="mt-3">
                     <textarea

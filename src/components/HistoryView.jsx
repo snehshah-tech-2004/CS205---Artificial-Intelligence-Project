@@ -4,6 +4,7 @@ import { useLanguage } from '../i18n/LanguageContext'
 import { parseDate } from '../utils/analytics'
 import { MOOD_EMOJI, moodEmoji } from '../utils/moods'
 import { CardHeader, DeleteButton, EmptyState, EntryRow } from './Ui'
+import TagChips from './TagChips'
 
 const NOTE_MAX = 500
 
@@ -129,6 +130,7 @@ function HistoryView() {
                         </>
                       }
                     >
+                      <TagChips tags={entry.tags} />
                       {editingId === entry.id ? (
                         <div className="mt-3">
                           <textarea

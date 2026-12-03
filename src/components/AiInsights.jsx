@@ -20,12 +20,15 @@ function buildSummary({ moodEntries, sleepEntries, waterEntries, exerciseEntries
       const key = toKey(parseDate(entry.date))
       const age = todayNum - dayNumber(key)
       if (!Number.isFinite(age) || age < 0 || age >= DAYS) return
-      days[key] = days[key] || { mood: [], sleep: [], quality: [], water: 0, exercise: 0, food: 0 }
+      days[key] = days[key] || { mood: [], sleep: [], quality: [], water: 0, exercise: 0, food: 0, tags: new Set() }
       apply(days[key], entry)
     })
   }
 
-  add(moodEntries, (d, e) => Number.isFinite(e.mood) && d.mood.push(e.mood))
+  add(moodEntries, (d, e) => {
+    if (Number.isFinite(e.mood)) d.mood.push(e.mood)
+    if (Array.isArray(e.tags)) e.tags.forEach((tag) => d.tags.add(tag))
+  })
   add(sleepEntries, (d, e) => {
     if (Number.isFinite(e.hours)) d.sleep.push(e.hours)
     if (Number.isFinite(e.quality)) d.quality.push(e.quality)
@@ -47,6 +50,7 @@ function buildSummary({ moodEntries, sleepEntries, waterEntries, exerciseEntries
     if (d.water) parts.push(`water ${d.water}ml`)
     if (d.exercise) parts.push(`exercise ${d.exercise}min`)
     if (d.food) parts.push(`food ${d.food}kcal`)
+    if (d.tags.size) parts.push(`activities ${[...d.tags].join('/')}`)
     return `${key}: ${parts.join(', ') || 'no data'}`
   })
 
