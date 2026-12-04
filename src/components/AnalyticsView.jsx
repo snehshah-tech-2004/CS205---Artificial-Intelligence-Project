@@ -4,18 +4,19 @@ import { useHealthData } from '../context/HealthDataContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { getTodayFormatted } from '../utils/helpers'
 import { dailyAverages, dayNumber, formatKey, toKey, toKeys } from '../utils/analytics'
-import AiInsights from './AiInsights'
-import Achievements from './Achievements'
-import MoodDrivers from './MoodDrivers'
-import HabitCorrelations from './HabitCorrelations'
-import ShareProgress from './ShareProgress'
 import { MOOD_EMOJI } from '../utils/moods'
 import { axisProps, gridProps, tooltipProps } from '../utils/chartTheme'
 import ProgressRing from './ProgressRing'
 import { CardHeader } from './Ui'
 import { Gradient } from './ChartCard'
+import MoodDrivers from './MoodDrivers'
+import Achievements from './Achievements'
+import AiInsights from './AiInsights'
+import AskYourData from './AskYourData'
 import MoodHeatmap from './MoodHeatmap'
 import SleepMoodCorrelation from './SleepMoodCorrelation'
+import HabitCorrelations from './HabitCorrelations'
+import ShareProgress from './ShareProgress'
 
 const RANGES = [
   { id: '7' },
@@ -25,7 +26,6 @@ const RANGES = [
   { id: 'all' },
   { id: 'custom' },
 ]
-
 
 function StatCard({ emoji, label, value, sub }) {
   return (
@@ -221,7 +221,7 @@ function AnalyticsView() {
             </p>
           </div>
         </div>
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {goals.map((goal) => (
             <li
               key={goal.id}
@@ -330,6 +330,8 @@ function AnalyticsView() {
       <Achievements />
 
       <AiInsights />
+
+      <AskYourData />
 
       <MoodHeatmap />
 
