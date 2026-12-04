@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useRef, useState } from 'react'
 import { Icon } from './Icons'
+import { haptic } from '../utils/haptics'
 
 const ToastContext = createContext(() => {})
 
@@ -9,6 +10,7 @@ export function ToastProvider({ children }) {
 
   const show = useCallback((text) => {
     setToast({ text, id: Date.now() })
+    haptic('success')
     clearTimeout(timer.current)
     timer.current = setTimeout(() => setToast(null), 2200)
   }, [])

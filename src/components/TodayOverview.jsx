@@ -1,12 +1,14 @@
 import { useHealthData } from '../context/HealthDataContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { getTodayFormatted } from '../utils/helpers'
-import { MOOD_EMOJI, moodEmoji } from '../utils/moods'
+import { MOOD_EMOJI } from '../utils/moods'
 import { useCountUp } from '../utils/useCountUp'
 import { useStreak } from '../utils/streaks'
 import { useDailyGoals } from '../utils/useDailyGoals'
 import { useGoalTargets } from '../utils/goals'
+import { useProgress } from '../utils/progress'
 import ProgressRing from './ProgressRing'
+import Buddy from './Buddy'
 import { useToast } from './Toast'
 
 const MOOD_GLOW = {
@@ -45,6 +47,7 @@ function TodayOverview({ user }) {
   const streak = useStreak()
   const goalsProgress = useDailyGoals()
   const targets = useGoalTargets()
+  const progress = useProgress()
   const {
     moodEntries,
     sleepEntries,
@@ -63,6 +66,9 @@ function TodayOverview({ user }) {
   const moods = onToday(moodEntries).filter((entry) => Number.isFinite(entry.mood))
   const moodAverage = moods.length ? sum(moods, 'mood') / moods.length : null
   const rounded = moodAverage === null ? 0 : Math.min(5, Math.max(1, Math.round(moodAverage)))
+
+  const bucket = moodAverage === null ? 'none' : rounded <= 2 ? 'low' : rounded === 3 ? 'mid' : 'high'
+  const buddyLines = [1, 2, 3].map((n) => t(`buddy.say.${bucket}.${n}`))
 
   const stamp = () => {
     const now = new Date()
@@ -149,7 +155,7 @@ function TodayOverview({ user }) {
       <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
       <div className="pointer-events-none absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-white/10 blur-3xl" />
 
-      <div className="relative flex items-center justify-between gap-4">
+      <div className="relative flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-sm font-medium text-white/80">{dateText}</p>
           <h2 className="mt-1 break-words text-2xl font-extrabold tracking-tight sm:text-3xl">
@@ -188,17 +194,14 @@ function TodayOverview({ user }) {
           )}
         </div>
 
-        <div className="flex shrink-0 flex-col items-center gap-1">
-          <div className="relative flex h-24 w-24 items-center justify-center sm:h-28 sm:w-28">
-            <span className="absolute inset-0 animate-glow rounded-full bg-white/25 blur-xl" />
-            <span className="absolute inset-2 rounded-full bg-white/20 ring-1 ring-white/40 backdrop-blur" />
-            <span key={rounded} aria-hidden="true" className="relative animate-float text-5xl sm:text-6xl">
-              {moodAverage === null ? '🫥' : moodEmoji(moodAverage)}
-            </span>
-          </div>
+        <div className="flex shrink-0 flex-col items-center gap-1.5">
+          <Buddy mood={moodAverage} level={progress.level} lines={buddyLines} size={104} />
           <p className="text-xs font-bold text-white/90">
             {moodAverage === null ? t('overview.notLogged') : t(`mood.label.${rounded}`)}
           </p>
+          <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-bold backdrop-blur">
+            {t('buddy.level', { level: progress.level })} · {t(`buddy.title.${Math.min(progress.level, 8)}`)}
+          </span>
         </div>
       </div>
 

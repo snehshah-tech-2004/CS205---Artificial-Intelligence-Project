@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from './firebase'
 import './utils/a11y'
@@ -31,6 +31,7 @@ import { Icon } from './components/Icons'
 import { ToastProvider } from './components/Toast'
 import { BreathingProvider } from './components/BreathingContext'
 import TodayOverview from './components/TodayOverview'
+import QuestsCard from './components/QuestsCard'
 import BreatheCard from './components/BreatheCard'
 import Celebrations from './components/Celebrations'
 import QuickLog from './components/QuickLog'
@@ -41,6 +42,7 @@ const TABS = [
   { id: 'analytics', icon: 'analytics' },
 ]
 const TAB_IDS = TABS.map((tab) => tab.id)
+const NO_SWIPE = 'input, textarea, select, button[role="switch"], .recharts-wrapper, .overflow-x-auto, [data-no-swipe]'
 
 function MainApp({ user }) {
   const { t } = useLanguage()
@@ -48,6 +50,7 @@ function MainApp({ user }) {
   const [returnTab, setReturnTab] = useState('dashboard')
   const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains('dark'))
   const [showTour, setShowTour] = useState(() => !localStorage.getItem('onboardingDone'))
+  const swipeStart = useRef(null)
   const inSettings = activeTab === 'settings'
 
   useEffect(() => {
@@ -104,6 +107,29 @@ function MainApp({ user }) {
     const next = (targets[e.key] + TAB_IDS.length) % TAB_IDS.length
     setActiveTab(TAB_IDS[next])
     document.getElementById(`tab-${TAB_IDS[next]}`).focus()
+  }
+
+  const onTouchStart = (e) => {
+    const target = e.target
+    if (inSettings || e.touches.length !== 1 || (target.closest && target.closest(NO_SWIPE))) {
+      swipeStart.current = null
+      return
+    }
+    swipeStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
+  }
+
+  const onTouchEnd = (e) => {
+    const start = swipeStart.current
+    swipeStart.current = null
+    if (!start) return
+
+    const touch = e.changedTouches[0]
+    const dx = touch.clientX - start.x
+    const dy = touch.clientY - start.y
+    if (Math.abs(dx) < 80 || Math.abs(dy) > 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return
+
+    const next = TAB_IDS.indexOf(activeTab) + (dx < 0 ? 1 : -1)
+    if (next >= 0 && next < TAB_IDS.length) navigate(TAB_IDS[next])
   }
 
   return (
@@ -212,7 +238,13 @@ function MainApp({ user }) {
                 </div>
               </nav>
 
-              <main id="main" tabIndex={-1} className="pb-28 pt-6 sm:pb-12">
+              <main
+                id="main"
+                tabIndex={-1}
+                className="pb-28 pt-6 sm:pb-12"
+                onTouchStart={onTouchStart}
+                onTouchEnd={onTouchEnd}
+              >
                 <div
                   id="panel"
                   role="tabpanel"
@@ -223,6 +255,7 @@ function MainApp({ user }) {
                     {activeTab === 'dashboard' && (
                       <div className="space-y-6">
                         <TodayOverview user={user} />
+                        <QuestsCard />
                         <BreatheCard />
                         <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2">
                           <MoodTracker />
