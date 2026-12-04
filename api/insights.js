@@ -1,5 +1,7 @@
 import { LANGUAGES, callGemini, isLimited, setCors, verifyUser } from './_lib/gemini.js'
 
+export const config = { maxDuration: 60 }
+
 const MAX_SUMMARY = 6000
 
 export default async function handler(req, res) {

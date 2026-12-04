@@ -1,8 +1,11 @@
 import { LANGUAGES, callGemini, isLimited, setCors, verifyUser } from './_lib/gemini.js'
 
+export const config = { maxDuration: 60 }
+
 const MAX_SUMMARY = 6000
 const MAX_MESSAGES = 8
-const MAX_TEXT = 600
+const MAX_USER_TEXT = 600
+const MAX_ASSISTANT_TEXT = 3000
 
 function cleanMessages(value) {
   if (!Array.isArray(value) || value.length < 1 || value.length > MAX_MESSAGES) return null
@@ -10,8 +13,15 @@ function cleanMessages(value) {
   const cleaned = []
   for (const item of value) {
     if (!item || (item.role !== 'user' && item.role !== 'assistant') || typeof item.text !== 'string') return null
-    const text = item.text.trim()
-    if (text.length < 1 || text.length > MAX_TEXT) return null
+    let text = item.text.trim()
+    if (text.length < 1) return null
+
+    if (item.role === 'user') {
+      if (text.length > MAX_USER_TEXT) return null
+    } else {
+      // Earlier AI answers are only context, so trim them instead of rejecting.
+      text = text.slice(0, MAX_ASSISTANT_TEXT)
+    }
     cleaned.push({ role: item.role, text })
   }
   if (cleaned[cleaned.length - 1].role !== 'user') return null

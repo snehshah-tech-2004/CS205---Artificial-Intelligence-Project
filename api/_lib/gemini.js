@@ -1,5 +1,7 @@
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.7-flash'
+const THINKING_LEVEL = process.env.GEMINI_THINKING_LEVEL
 const ALLOWED_ORIGINS = ['https://localhost', 'capacitor://localhost']
+const RETRY_STATUSES = [429, 500, 503]
 
 export const LANGUAGES = { en: 'English', hi: 'Hindi', gu: 'Gujarati' }
 
@@ -47,36 +49,54 @@ export function setCors(req, res) {
   return false
 }
 
-export async function callGemini({ system, contents, maxOutputTokens = 4000, temperature = 0.6, json = false }) {
-  try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': process.env.GEMINI_API_KEY || '',
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: system }] },
-          contents,
-          generationConfig: {
-            temperature,
-            maxOutputTokens,
-            ...(json ? { responseMimeType: 'application/json' } : {}),
-          },
-        }),
-      }
-    )
-    if (!response.ok) return null
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-    const data = await response.json()
-    const text = (data.candidates?.[0]?.content?.parts || [])
-      .map((part) => part.text || '')
-      .join('')
-      .trim()
-    return text || null
-  } catch {
-    return null
+// Only status codes and finish reasons are logged, never user data.
+export async function callGemini({ system, contents, maxOutputTokens = 4000, temperature = 0.6, json = false }) {
+  const body = JSON.stringify({
+    systemInstruction: { parts: [{ text: system }] },
+    contents,
+    generationConfig: {
+      temperature,
+      maxOutputTokens,
+      ...(json ? { responseMimeType: 'application/json' } : {}),
+      ...(THINKING_LEVEL ? { thinkingConfig: { thinkingLevel: THINKING_LEVEL } } : {}),
+    },
+  })
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': process.env.GEMINI_API_KEY || '',
+          },
+          body,
+        }
+      )
+
+      if (response.ok) {
+        const data = await response.json()
+        const candidate = data.candidates?.[0]
+        const text = (candidate?.content?.parts || [])
+          .map((part) => part.text || '')
+          .join('')
+          .trim()
+        if (text) return text
+        console.error('gemini empty reply:', candidate?.finishReason || data.promptFeedback?.blockReason || 'unknown')
+      } else {
+        console.error('gemini status:', response.status)
+        if (!RETRY_STATUSES.includes(response.status)) return null
+      }
+    } catch {
+      console.error('gemini network error')
+    }
+
+    if (attempt === 0) await wait(900)
   }
+
+  return null
 }
