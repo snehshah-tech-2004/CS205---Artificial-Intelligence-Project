@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from './firebase'
+import './utils/a11y'
 import { LanguageProvider, useLanguage } from './i18n/LanguageContext'
 import { HealthDataProvider } from './context/HealthDataContext'
 import MoodTracker from './modules/MoodTracker'
@@ -16,13 +17,12 @@ import MealTracker from './modules/MealTracker'
 import MealWeeklyGraph from './components/MealWeeklyGraph'
 import MedicationTracker from './modules/MedicationTracker'
 import ReminderSettings from './components/ReminderSettings'
-import HistoryView from './components/HistoryView'
-import FileManager from './components/FileManager'
+import JournalView from './components/JournalView'
+import SettingsView from './components/SettingsView'
 import AnalyticsView from './components/AnalyticsView'
 import Onboarding from './components/Onboarding'
 import LoginScreen from './components/LoginScreen'
 import CloudSync from './components/CloudSync'
-import EncryptedBackup from './components/EncryptedBackup'
 import ThemePicker from './components/ThemePicker'
 import LanguagePicker from './components/LanguagePicker'
 import MobileSettings from './components/MobileSettings'
@@ -37,17 +37,18 @@ import QuickLog from './components/QuickLog'
 
 const TABS = [
   { id: 'dashboard', icon: 'dashboard' },
-  { id: 'history', icon: 'history' },
+  { id: 'journal', icon: 'journal' },
   { id: 'analytics', icon: 'analytics' },
-  { id: 'data', icon: 'database' },
 ]
 const TAB_IDS = TABS.map((tab) => tab.id)
 
 function MainApp({ user }) {
   const { t } = useLanguage()
   const [activeTab, setActiveTab] = useState('dashboard')
+  const [returnTab, setReturnTab] = useState('dashboard')
   const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains('dark'))
   const [showTour, setShowTour] = useState(() => !localStorage.getItem('onboardingDone'))
+  const inSettings = activeTab === 'settings'
 
   useEffect(() => {
     const stored = localStorage.getItem('theme')
@@ -70,6 +71,27 @@ function MainApp({ user }) {
     setShowTour(false)
   }
 
+  const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
+
+  const openSettings = () => {
+    if (!inSettings) setReturnTab(activeTab)
+    setActiveTab('settings')
+    scrollTop()
+  }
+
+  const closeSettings = () => {
+    setActiveTab(returnTab)
+    scrollTop()
+  }
+
+  const navigate = (id) => {
+    if (id === 'settings') openSettings()
+    else {
+      setActiveTab(id)
+      scrollTop()
+    }
+  }
+
   const handleTabKeyDown = (e, index) => {
     const targets = {
       ArrowRight: index + 1,
@@ -83,8 +105,6 @@ function MainApp({ user }) {
     setActiveTab(TAB_IDS[next])
     document.getElementById(`tab-${TAB_IDS[next]}`).focus()
   }
-
-  const shortLabel = (id) => (id === 'data' ? t('tab.short.data') : t(`tab.${id}`))
 
   return (
     <HealthDataProvider>
@@ -101,12 +121,7 @@ function MainApp({ user }) {
             {showTour && <Onboarding onClose={closeTour} />}
 
             <Celebrations />
-            <QuickLog
-              onNavigate={(id) => {
-                setActiveTab(id)
-                window.scrollTo({ top: 0, behavior: 'smooth' })
-              }}
-            />
+            <QuickLog onNavigate={navigate} />
 
             <header className="sticky top-0 z-40 border-b border-black/5 bg-white/70 backdrop-blur-xl dark:border-white/10 dark:bg-gray-900/70">
               <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4">
@@ -146,6 +161,16 @@ function MainApp({ user }) {
                       <Icon name={isDark ? 'sun' : 'moon'} className="h-5 w-5" />
                     </button>
                   </div>
+                  <button
+                    type="button"
+                    onClick={openSettings}
+                    aria-label={t('settings.open')}
+                    title={t('settings.open')}
+                    aria-pressed={inSettings}
+                    className={`icon-btn ${inSettings ? '!bg-indigo-600 !text-white' : ''}`}
+                  >
+                    <Icon name="settings" className="h-5 w-5" />
+                  </button>
                   <CloudSync user={user}>
                     <MobileSettings
                       isDark={isDark}
@@ -171,8 +196,8 @@ function MainApp({ user }) {
                       role="tab"
                       aria-selected={activeTab === tab.id}
                       aria-controls="panel"
-                      tabIndex={activeTab === tab.id ? 0 : -1}
-                      onClick={() => setActiveTab(tab.id)}
+                      tabIndex={activeTab === tab.id || (inSettings && index === 0) ? 0 : -1}
+                      onClick={() => navigate(tab.id)}
                       onKeyDown={(e) => handleTabKeyDown(e, index)}
                       className={`flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold ${
                         activeTab === tab.id
@@ -188,7 +213,12 @@ function MainApp({ user }) {
               </nav>
 
               <main id="main" tabIndex={-1} className="pb-28 pt-6 sm:pb-12">
-                <div id="panel" role="tabpanel" aria-labelledby={`tab-${activeTab}`}>
+                <div
+                  id="panel"
+                  role="tabpanel"
+                  aria-labelledby={inSettings ? undefined : `tab-${activeTab}`}
+                  aria-label={inSettings ? t('settings.title') : undefined}
+                >
                   <div key={activeTab} className="animate-fade-up">
                     {activeTab === 'dashboard' && (
                       <div className="space-y-6">
@@ -223,16 +253,11 @@ function MainApp({ user }) {
                       </div>
                     )}
 
-                    {activeTab === 'history' && <HistoryView />}
+                    {activeTab === 'journal' && <JournalView />}
 
                     {activeTab === 'analytics' && <AnalyticsView />}
 
-                    {activeTab === 'data' && (
-                      <div className="space-y-6">
-                        <FileManager />
-                        <EncryptedBackup />
-                      </div>
-                    )}
+                    {inSettings && <SettingsView onClose={closeSettings} />}
                   </div>
                 </div>
               </main>
@@ -243,14 +268,14 @@ function MainApp({ user }) {
               className="fixed inset-x-0 bottom-0 z-40 border-t border-black/5 bg-white/85 backdrop-blur-xl sm:hidden dark:border-white/10 dark:bg-gray-900/85"
               style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
             >
-              <div className="mx-auto grid max-w-md grid-cols-4 px-2 py-1.5">
+              <div className="mx-auto grid max-w-md grid-cols-3 px-2 py-1.5">
                 {TABS.map((tab) => {
                   const active = activeTab === tab.id
                   return (
                     <button
                       key={tab.id}
                       type="button"
-                      onClick={() => setActiveTab(tab.id)}
+                      onClick={() => navigate(tab.id)}
                       aria-current={active ? 'page' : undefined}
                       className={`flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold ${
                         active ? 'text-indigo-600 dark:text-indigo-300' : 'text-gray-500 dark:text-gray-400'
@@ -263,7 +288,7 @@ function MainApp({ user }) {
                       >
                         <Icon name={tab.icon} className="h-5 w-5" />
                       </span>
-                      <span className="max-w-full truncate px-1">{shortLabel(tab.id)}</span>
+                      <span className="max-w-full truncate px-1">{t(`tab.${tab.id}`)}</span>
                     </button>
                   )
                 })}

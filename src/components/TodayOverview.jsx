@@ -1,11 +1,13 @@
 import { useHealthData } from '../context/HealthDataContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { getTodayFormatted } from '../utils/helpers'
-import { moodEmoji } from '../utils/moods'
+import { MOOD_EMOJI, moodEmoji } from '../utils/moods'
 import { useCountUp } from '../utils/useCountUp'
-import ProgressRing from './ProgressRing'
 import { useStreak } from '../utils/streaks'
 import { useDailyGoals } from '../utils/useDailyGoals'
+import { useGoalTargets } from '../utils/goals'
+import ProgressRing from './ProgressRing'
+import { useToast } from './Toast'
 
 const MOOD_GLOW = {
   1: '#94a3b8',
@@ -16,12 +18,12 @@ const MOOD_GLOW = {
 
 const sum = (list, field) => list.reduce((total, item) => total + (Number(item[field]) || 0), 0)
 
-function Tile({ tile, label, unit }) {
+function Tile({ tile, label, unit, action }) {
   const shown = useCountUp(tile.value)
   const text = Number.isInteger(tile.value) ? Math.round(shown) : shown.toFixed(1)
 
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-white/15 p-3 backdrop-blur">
+    <div className="relative flex items-center gap-3 rounded-2xl bg-white/15 p-3 backdrop-blur">
       <ProgressRing value={tile.value / tile.target} size={56} stroke={6} className="text-white" trackClass="stroke-white/25">
         <span aria-hidden="true" className="text-lg">{tile.emoji}</span>
       </ProgressRing>
@@ -32,17 +34,29 @@ function Tile({ tile, label, unit }) {
           / {tile.target} {unit}
         </p>
       </div>
+      {action}
     </div>
   )
 }
 
 function TodayOverview({ user }) {
   const { t, locale } = useLanguage()
-  const { moodEntries, sleepEntries, waterEntries, waterGoal, exerciseEntries, mealEntries, calorieGoal } =
-    useHealthData()
-
+  const toast = useToast()
   const streak = useStreak()
   const goalsProgress = useDailyGoals()
+  const targets = useGoalTargets()
+  const {
+    moodEntries,
+    sleepEntries,
+    waterEntries,
+    waterGoal,
+    exerciseEntries,
+    mealEntries,
+    calorieGoal,
+    addMoodEntry,
+    addWaterEntry,
+  } = useHealthData()
+
   const today = getTodayFormatted()
   const onToday = (entries) => entries.filter((entry) => entry.date === today)
 
@@ -50,11 +64,66 @@ function TodayOverview({ user }) {
   const moodAverage = moods.length ? sum(moods, 'mood') / moods.length : null
   const rounded = moodAverage === null ? 0 : Math.min(5, Math.max(1, Math.round(moodAverage)))
 
+  const stamp = () => {
+    const now = new Date()
+    return {
+      id: Date.now(),
+      timestamp: now.toISOString(),
+      date: today,
+      time: now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+    }
+  }
+
+  const logMood = (mood) => {
+    addMoodEntry({ ...stamp(), mood, note: '', tags: [] })
+    toast(t('toast.mood'))
+  }
+
+  const addWater = () => {
+    addWaterEntry({ ...stamp(), ml: 250 })
+    toast(t('toast.water'))
+  }
+
   const tiles = [
-    { id: 'water', emoji: '💧', value: sum(onToday(waterEntries), 'ml'), target: waterGoal, unit: 'unit.ml' },
-    { id: 'sleep', emoji: '😴', value: Number(sum(onToday(sleepEntries), 'hours').toFixed(1)), target: 8, unit: 'unit.h' },
-    { id: 'exercise', emoji: '🏃', value: sum(onToday(exerciseEntries), 'duration'), target: 30, unit: 'unit.min' },
-    { id: 'calories', emoji: '🍽️', value: sum(onToday(mealEntries), 'calories'), target: calorieGoal, unit: 'unit.kcal' },
+    {
+      id: 'water',
+      emoji: '💧',
+      value: sum(onToday(waterEntries), 'ml'),
+      target: waterGoal,
+      unit: 'unit.ml',
+      action: (
+        <button
+          type="button"
+          onClick={addWater}
+          aria-label={t('water.add250')}
+          title={t('water.add250')}
+          className="absolute right-2 top-2 flex h-9 min-w-[2.25rem] items-center justify-center rounded-full bg-white/25 px-2 text-xs font-extrabold hover:bg-white/40"
+        >
+          +250
+        </button>
+      ),
+    },
+    {
+      id: 'sleep',
+      emoji: '😴',
+      value: Number(sum(onToday(sleepEntries), 'hours').toFixed(1)),
+      target: targets.sleep,
+      unit: 'unit.h',
+    },
+    {
+      id: 'exercise',
+      emoji: '🏃',
+      value: sum(onToday(exerciseEntries), 'duration'),
+      target: targets.exercise,
+      unit: 'unit.min',
+    },
+    {
+      id: 'calories',
+      emoji: '🍽️',
+      value: sum(onToday(mealEntries), 'calories'),
+      target: calorieGoal,
+      unit: 'unit.kcal',
+    },
   ]
 
   const hour = new Date().getHours()
@@ -97,6 +166,26 @@ function TodayOverview({ user }) {
               {t('goals.badge', { done: goalsProgress.done, total: goalsProgress.total })}
             </span>
           </div>
+
+          {moodAverage === null && (
+            <div className="mt-4">
+              <p className="mb-2 text-xs font-semibold text-white/85">{t('mood.question')}</p>
+              <div className="flex flex-wrap gap-2">
+                {[1, 2, 3, 4, 5].map((mood) => (
+                  <button
+                    key={mood}
+                    type="button"
+                    onClick={() => logMood(mood)}
+                    aria-label={t(`mood.label.${mood}`)}
+                    title={t(`mood.label.${mood}`)}
+                    className="flex h-12 w-12 items-center justify-center rounded-full bg-white/20 text-2xl backdrop-blur transition-transform hover:scale-110 hover:bg-white/35"
+                  >
+                    <span aria-hidden="true">{MOOD_EMOJI[mood]}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="flex shrink-0 flex-col items-center gap-1">
@@ -115,7 +204,7 @@ function TodayOverview({ user }) {
 
       <div className="relative mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map((tile) => (
-          <Tile key={tile.id} tile={tile} label={t(`overview.${tile.id}`)} unit={t(tile.unit)} />
+          <Tile key={tile.id} tile={tile} label={t(`overview.${tile.id}`)} unit={t(tile.unit)} action={tile.action} />
         ))}
       </div>
     </section>

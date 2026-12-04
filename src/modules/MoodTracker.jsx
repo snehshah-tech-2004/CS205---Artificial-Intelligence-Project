@@ -8,6 +8,7 @@ import { useToast } from '../components/Toast'
 import { useBreathing } from '../components/BreathingContext'
 import TagChips from '../components/TagChips'
 import JournalPrompt from '../components/JournalPrompt'
+import VoiceButton from '../components/VoiceButton'
 import { CardHeader, DeleteButton, EmptyState, EntryRow, ShowMore } from '../components/Ui'
 
 const NOTE_MAX = 500
@@ -116,6 +117,8 @@ function MoodTracker() {
         tags={tags}
         onUse={(text) => setNote((current) => (current ? `${current}\n${text}` : text).slice(0, NOTE_MAX))}
       />
+
+      <VoiceButton onText={(text) => setNote((current) => (current ? `${current} ${text}` : text).slice(0, NOTE_MAX))} />
 
       <label className="mb-4 block">
         <span className="field-label">{t('mood.note')}</span>

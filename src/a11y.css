@@ -1,0 +1,46 @@
+html.a11y-reduce-motion *,
+html.a11y-reduce-motion *::before,
+html.a11y-reduce-motion *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+html.a11y-reduce-motion body::before {
+  display: none;
+}
+
+html.a11y-contrast {
+  --chart-grid: #9ca3af;
+  --chart-axis: #111827;
+}
+
+html.a11y-contrast.dark {
+  --chart-grid: #9ca3af;
+  --chart-axis: #f9fafb;
+}
+
+html.a11y-contrast .text-gray-400,
+html.a11y-contrast .text-gray-500,
+html.a11y-contrast .text-gray-600 {
+  color: #1f2937 !important;
+}
+
+html.a11y-contrast.dark .text-gray-400,
+html.a11y-contrast.dark .text-gray-500,
+html.a11y-contrast.dark .text-gray-600,
+html.a11y-contrast.dark .text-gray-300 {
+  color: #f3f4f6 !important;
+}
+
+html.a11y-contrast .card,
+html.a11y-contrast .field,
+html.a11y-contrast .btn-ghost {
+  border-color: rgb(17 24 39 / 0.55);
+}
+
+html.a11y-contrast.dark .card,
+html.a11y-contrast.dark .field,
+html.a11y-contrast.dark .btn-ghost {
+  border-color: rgb(255 255 255 / 0.55);
+}

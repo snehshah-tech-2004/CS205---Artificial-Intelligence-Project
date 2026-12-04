@@ -9,9 +9,9 @@ import { Icon } from './Icons'
 
 const TABS = [
   { id: 'dashboard', icon: 'dashboard' },
-  { id: 'history', icon: 'history' },
+  { id: 'journal', icon: 'journal' },
   { id: 'analytics', icon: 'analytics' },
-  { id: 'data', icon: 'database' },
+  { id: 'settings', icon: 'settings' },
 ]
 
 function QuickLog({ onNavigate }) {
