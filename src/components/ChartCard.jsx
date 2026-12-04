@@ -11,7 +11,10 @@ export function ChartCard({ emoji, title, subtitle, children }) {
   )
 }
 
-export function Gradient({ id, from = 1, to = 0.55 }) {
+// Call it as a function inside a chart: {gradientDefs('myId')}
+// Recharts only renders its own components and raw SVG tags as children, so this
+// must return a plain <defs> element and must NOT be used as <Component />.
+export function gradientDefs(id, from = 1, to = 0.55) {
   return (
     <defs>
       <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">

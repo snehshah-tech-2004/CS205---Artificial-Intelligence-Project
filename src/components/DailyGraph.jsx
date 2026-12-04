@@ -5,7 +5,7 @@ import { useLanguage } from '../i18n/LanguageContext'
 import { getTodayFormatted } from '../utils/helpers'
 import { MOOD_EMOJI } from '../utils/moods'
 import { axisProps, gridProps, tooltipProps } from '../utils/chartTheme'
-import { ChartCard, Gradient } from './ChartCard'
+import { ChartCard, gradientDefs } from './ChartCard'
 import { EmptyState } from './Ui'
 
 function DailyGraph() {
@@ -47,7 +47,7 @@ function DailyGraph() {
       ) : (
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={dailyData} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-            <Gradient id="dailyFill" from={0.35} to={0.02} />
+            {gradientDefs('dailyFill', 0.35, 0.02)}
             <CartesianGrid {...gridProps} />
             <XAxis dataKey="time" {...axisProps} />
             <YAxis

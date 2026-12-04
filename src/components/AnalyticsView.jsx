@@ -8,11 +8,12 @@ import { MOOD_EMOJI } from '../utils/moods'
 import { axisProps, gridProps, tooltipProps } from '../utils/chartTheme'
 import ProgressRing from './ProgressRing'
 import { CardHeader } from './Ui'
-import { Gradient } from './ChartCard'
+import { gradientDefs } from './ChartCard'
 import MoodDrivers from './MoodDrivers'
 import Achievements from './Achievements'
 import AiInsights from './AiInsights'
 import AskYourData from './AskYourData'
+import AiExtras from './AiExtras'
 import MoodHeatmap from './MoodHeatmap'
 import SleepMoodCorrelation from './SleepMoodCorrelation'
 import HabitCorrelations from './HabitCorrelations'
@@ -296,7 +297,7 @@ function AnalyticsView() {
             </p>
             <ResponsiveContainer width="100%" height={300}>
               <AreaChart data={chart.data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-                <Gradient id="trendFill" from={0.35} to={0.02} />
+                {gradientDefs('trendFill', 0.35, 0.02)}
                 <CartesianGrid {...gridProps} />
                 <XAxis dataKey="label" {...axisProps} />
                 <YAxis
@@ -332,6 +333,8 @@ function AnalyticsView() {
       <AiInsights />
 
       <AskYourData />
+
+      <AiExtras />
 
       <MoodHeatmap />
 

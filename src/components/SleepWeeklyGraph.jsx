@@ -3,7 +3,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { useHealthData } from '../context/HealthDataContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { axisProps, gridProps, tooltipProps } from '../utils/chartTheme'
-import { ChartCard, Gradient } from './ChartCard'
+import { ChartCard, gradientDefs } from './ChartCard'
 
 function SleepWeeklyGraph() {
   const { sleepEntries } = useHealthData()
@@ -33,7 +33,7 @@ function SleepWeeklyGraph() {
     <ChartCard emoji="😴" title={t('weekly.sleep.title')}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={weeklyData} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-          <Gradient id="weeklySleepFill" />
+          {gradientDefs('weeklySleepFill')}
           <CartesianGrid {...gridProps} />
           <XAxis dataKey="day" {...axisProps} />
           <YAxis domain={[0, 'auto']} width={36} {...axisProps} />

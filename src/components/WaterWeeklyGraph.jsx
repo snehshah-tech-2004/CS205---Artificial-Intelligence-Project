@@ -3,7 +3,7 @@ import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Toolt
 import { useHealthData } from '../context/HealthDataContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { axisProps, gridProps, tooltipProps } from '../utils/chartTheme'
-import { ChartCard, Gradient } from './ChartCard'
+import { ChartCard, gradientDefs } from './ChartCard'
 
 function WaterWeeklyGraph() {
   const { waterEntries, waterGoal } = useHealthData()
@@ -33,7 +33,7 @@ function WaterWeeklyGraph() {
     <ChartCard emoji="💧" title={t('weekly.water.title')}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={weeklyData} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-          <Gradient id="weeklyWaterFill" />
+          {gradientDefs('weeklyWaterFill')}
           <CartesianGrid {...gridProps} />
           <XAxis dataKey="day" {...axisProps} />
           <YAxis domain={[0, 'auto']} width={44} {...axisProps} />
