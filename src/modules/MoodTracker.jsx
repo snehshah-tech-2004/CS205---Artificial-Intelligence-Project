@@ -7,6 +7,7 @@ import { TAGS } from '../utils/tags'
 import { useToast } from '../components/Toast'
 import { useBreathing } from '../components/BreathingContext'
 import TagChips from '../components/TagChips'
+import JournalPrompt from '../components/JournalPrompt'
 import { CardHeader, DeleteButton, EmptyState, EntryRow, ShowMore } from '../components/Ui'
 
 const NOTE_MAX = 500
@@ -109,6 +110,12 @@ function MoodTracker() {
           )
         })}
       </div>
+
+      <JournalPrompt
+        mood={selectedMood}
+        tags={tags}
+        onUse={(text) => setNote((current) => (current ? `${current}\n${text}` : text).slice(0, NOTE_MAX))}
+      />
 
       <label className="mb-4 block">
         <span className="field-label">{t('mood.note')}</span>
