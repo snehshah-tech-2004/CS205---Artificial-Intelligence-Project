@@ -1,3 +1,4 @@
+import MoodForecast from './MoodForecast'
 import RhythmCard from './RhythmCard'
 import WeeklyReport from './WeeklyReport'
 import NoteThemes from './NoteThemes'
@@ -5,6 +6,7 @@ import NoteThemes from './NoteThemes'
 function AiExtras() {
   return (
     <>
+      <MoodForecast />
       <RhythmCard />
       <WeeklyReport />
       <NoteThemes />

@@ -27,6 +27,7 @@ import ThemePicker from './components/ThemePicker'
 import LanguagePicker from './components/LanguagePicker'
 import MobileSettings from './components/MobileSettings'
 import Logo from './components/Logo'
+import Sidebar from './components/Sidebar'
 import { Icon } from './components/Icons'
 import { ToastProvider } from './components/Toast'
 import { BreathingProvider } from './components/BreathingContext'
@@ -34,7 +35,7 @@ import TodayOverview from './components/TodayOverview'
 import QuestsCard from './components/QuestsCard'
 import BreatheCard from './components/BreatheCard'
 import Celebrations from './components/Celebrations'
-import QuickLog from './components/QuickLog'
+import CommandPalette from './components/CommandPalette'
 
 const TABS = [
   { id: 'dashboard', icon: 'dashboard' },
@@ -52,6 +53,7 @@ function MainApp({ user }) {
   const [showTour, setShowTour] = useState(() => !localStorage.getItem('onboardingDone'))
   const swipeStart = useRef(null)
   const inSettings = activeTab === 'settings'
+  const pageTitle = inSettings ? t('settings.title') : t(`tab.${activeTab}`)
 
   useEffect(() => {
     const stored = localStorage.getItem('theme')
@@ -136,7 +138,7 @@ function MainApp({ user }) {
     <HealthDataProvider>
       <ToastProvider>
         <BreathingProvider>
-          <div className="min-h-screen">
+          <div className="min-h-screen lg:flex">
             <a
               href="#main"
               className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-gray-800 dark:focus:bg-gray-800 dark:focus:text-gray-100"
@@ -147,153 +149,165 @@ function MainApp({ user }) {
             {showTour && <Onboarding onClose={closeTour} />}
 
             <Celebrations />
-            <QuickLog onNavigate={navigate} />
+            <CommandPalette
+              onNavigate={navigate}
+              isDark={isDark}
+              onToggleDark={toggleTheme}
+              onTour={() => setShowTour(true)}
+            />
 
-            <header className="sticky top-0 z-40 border-b border-black/5 bg-white/70 backdrop-blur-xl dark:border-white/10 dark:bg-gray-900/70">
-              <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4">
-                <div className="flex min-w-0 items-center gap-3">
-                  <Logo className="h-10 w-10 shrink-0" />
-                  <div className="min-w-0">
-                    <h1 className="truncate text-base font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-lg">
-                      {t('app.title')}
-                    </h1>
-                    <p className="hidden truncate text-xs text-gray-500 dark:text-gray-400 lg:block">
-                      {t('app.subtitle')}
-                    </p>
+            <Sidebar tabs={TABS} activeTab={activeTab} onNavigate={navigate} />
+
+            <div className="min-w-0 flex-1">
+              <header className="sticky top-0 z-40 border-b border-black/5 bg-white/70 backdrop-blur-xl dark:border-white/10 dark:bg-gray-900/70">
+                <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
+                  <div className="flex min-w-0 items-center gap-3 lg:hidden">
+                    <Logo className="h-10 w-10 shrink-0" />
+                    <div className="min-w-0">
+                      <h1 className="truncate text-base font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-lg">
+                        {t('app.title')}
+                      </h1>
+                      <p className="hidden truncate text-xs text-gray-500 dark:text-gray-400 md:block">
+                        {t('app.subtitle')}
+                      </p>
+                    </div>
+                  </div>
+                  <h1 className="hidden truncate text-xl font-extrabold tracking-tight text-gray-900 dark:text-white lg:block">
+                    {pageTitle}
+                  </h1>
+
+                  <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                    <div className="hidden items-center gap-2 sm:flex">
+                      <LanguagePicker />
+                      <ThemePicker />
+                      <button
+                        type="button"
+                        onClick={() => setShowTour(true)}
+                        aria-label={t('header.tour')}
+                        title={t('header.tour')}
+                        className="icon-btn"
+                      >
+                        <Icon name="help" className="h-5 w-5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={toggleTheme}
+                        aria-pressed={isDark}
+                        aria-label={isDark ? t('header.lightMode') : t('header.darkMode')}
+                        title={isDark ? t('header.lightMode') : t('header.darkMode')}
+                        className="icon-btn"
+                      >
+                        <Icon name={isDark ? 'sun' : 'moon'} className="h-5 w-5" />
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={openSettings}
+                      aria-label={t('settings.open')}
+                      title={t('settings.open')}
+                      aria-pressed={inSettings}
+                      className={`icon-btn lg:hidden ${inSettings ? '!bg-indigo-600 !text-white' : ''}`}
+                    >
+                      <Icon name="settings" className="h-5 w-5" />
+                    </button>
+                    <CloudSync user={user}>
+                      <MobileSettings
+                        isDark={isDark}
+                        onToggleDark={toggleTheme}
+                        onTour={() => setShowTour(true)}
+                      />
+                    </CloudSync>
                   </div>
                 </div>
+              </header>
 
-                <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-                  <div className="hidden items-center gap-2 sm:flex">
-                    <LanguagePicker />
-                    <ThemePicker />
-                    <button
-                      type="button"
-                      onClick={() => setShowTour(true)}
-                      aria-label={t('header.tour')}
-                      title={t('header.tour')}
-                      className="icon-btn"
-                    >
-                      <Icon name="help" className="h-5 w-5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={toggleTheme}
-                      aria-pressed={isDark}
-                      aria-label={isDark ? t('header.lightMode') : t('header.darkMode')}
-                      title={isDark ? t('header.lightMode') : t('header.darkMode')}
-                      className="icon-btn"
-                    >
-                      <Icon name={isDark ? 'sun' : 'moon'} className="h-5 w-5" />
-                    </button>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={openSettings}
-                    aria-label={t('settings.open')}
-                    title={t('settings.open')}
-                    aria-pressed={inSettings}
-                    className={`icon-btn ${inSettings ? '!bg-indigo-600 !text-white' : ''}`}
+              <div className="mx-auto max-w-6xl px-4">
+                <nav className="hidden pt-6 sm:block lg:hidden" aria-label={t('nav.main')}>
+                  <div
+                    role="tablist"
+                    aria-label={t('nav.sections')}
+                    className="inline-flex rounded-2xl border border-black/5 bg-white/70 p-1 shadow-soft backdrop-blur dark:border-white/10 dark:bg-gray-800/70"
                   >
-                    <Icon name="settings" className="h-5 w-5" />
-                  </button>
-                  <CloudSync user={user}>
-                    <MobileSettings
-                      isDark={isDark}
-                      onToggleDark={toggleTheme}
-                      onTour={() => setShowTour(true)}
-                    />
-                  </CloudSync>
-                </div>
-              </div>
-            </header>
+                    {TABS.map((tab, index) => (
+                      <button
+                        key={tab.id}
+                        id={`tab-${tab.id}`}
+                        role="tab"
+                        aria-selected={activeTab === tab.id}
+                        aria-controls="panel"
+                        tabIndex={activeTab === tab.id || (inSettings && index === 0) ? 0 : -1}
+                        onClick={() => navigate(tab.id)}
+                        onKeyDown={(e) => handleTabKeyDown(e, index)}
+                        className={`flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold ${
+                          activeTab === tab.id
+                            ? 'bg-indigo-600 text-white'
+                            : 'text-gray-600 hover:bg-black/5 dark:text-gray-300 dark:hover:bg-white/10'
+                        }`}
+                      >
+                        <Icon name={tab.icon} className="h-4 w-4" />
+                        {t(`tab.${tab.id}`)}
+                      </button>
+                    ))}
+                  </div>
+                </nav>
 
-            <div className="mx-auto max-w-7xl px-4">
-              <nav className="hidden pt-6 sm:block" aria-label={t('nav.main')}>
-                <div
-                  role="tablist"
-                  aria-label={t('nav.sections')}
-                  className="inline-flex rounded-2xl border border-black/5 bg-white/70 p-1 shadow-soft backdrop-blur dark:border-white/10 dark:bg-gray-800/70"
+                <main
+                  id="main"
+                  tabIndex={-1}
+                  className="pb-28 pt-6 sm:pb-12"
+                  onTouchStart={onTouchStart}
+                  onTouchEnd={onTouchEnd}
                 >
-                  {TABS.map((tab, index) => (
-                    <button
-                      key={tab.id}
-                      id={`tab-${tab.id}`}
-                      role="tab"
-                      aria-selected={activeTab === tab.id}
-                      aria-controls="panel"
-                      tabIndex={activeTab === tab.id || (inSettings && index === 0) ? 0 : -1}
-                      onClick={() => navigate(tab.id)}
-                      onKeyDown={(e) => handleTabKeyDown(e, index)}
-                      className={`flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold ${
-                        activeTab === tab.id
-                          ? 'bg-indigo-600 text-white'
-                          : 'text-gray-600 hover:bg-black/5 dark:text-gray-300 dark:hover:bg-white/10'
-                      }`}
-                    >
-                      <Icon name={tab.icon} className="h-4 w-4" />
-                      {t(`tab.${tab.id}`)}
-                    </button>
-                  ))}
-                </div>
-              </nav>
+                  <div
+                    id="panel"
+                    role="tabpanel"
+                    aria-labelledby={inSettings ? undefined : `tab-${activeTab}`}
+                    aria-label={inSettings ? t('settings.title') : undefined}
+                  >
+                    <div key={activeTab} className="animate-fade-up">
+                      {activeTab === 'dashboard' && (
+                        <div className="space-y-6">
+                          <TodayOverview user={user} />
+                          <QuestsCard />
+                          <BreatheCard />
+                          <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2">
+                            <MoodTracker />
+                            <div className="flex flex-col gap-6">
+                              <DailyGraph />
+                              <WeeklyGraph />
+                            </div>
 
-              <main
-                id="main"
-                tabIndex={-1}
-                className="pb-28 pt-6 sm:pb-12"
-                onTouchStart={onTouchStart}
-                onTouchEnd={onTouchEnd}
-              >
-                <div
-                  id="panel"
-                  role="tabpanel"
-                  aria-labelledby={inSettings ? undefined : `tab-${activeTab}`}
-                  aria-label={inSettings ? t('settings.title') : undefined}
-                >
-                  <div key={activeTab} className="animate-fade-up">
-                    {activeTab === 'dashboard' && (
-                      <div className="space-y-6">
-                        <TodayOverview user={user} />
-                        <QuestsCard />
-                        <BreatheCard />
-                        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2">
-                          <MoodTracker />
-                          <div className="flex flex-col gap-6">
-                            <DailyGraph />
-                            <WeeklyGraph />
-                          </div>
+                            <SleepTracker />
+                            <SleepWeeklyGraph />
 
-                          <SleepTracker />
-                          <SleepWeeklyGraph />
+                            <WaterTracker />
+                            <WaterWeeklyGraph />
 
-                          <WaterTracker />
-                          <WaterWeeklyGraph />
+                            <ExerciseTracker />
+                            <ExerciseWeeklyGraph />
 
-                          <ExerciseTracker />
-                          <ExerciseWeeklyGraph />
+                            <MealTracker />
+                            <MealWeeklyGraph />
 
-                          <MealTracker />
-                          <MealWeeklyGraph />
-
-                          <div className="lg:col-span-2">
-                            <ReminderSettings />
-                          </div>
-                          <div className="lg:col-span-2">
-                            <MedicationTracker />
+                            <div className="lg:col-span-2">
+                              <ReminderSettings />
+                            </div>
+                            <div className="lg:col-span-2">
+                              <MedicationTracker />
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    )}
+                      )}
 
-                    {activeTab === 'journal' && <JournalView />}
+                      {activeTab === 'journal' && <JournalView />}
 
-                    {activeTab === 'analytics' && <AnalyticsView />}
+                      {activeTab === 'analytics' && <AnalyticsView />}
 
-                    {inSettings && <SettingsView onClose={closeSettings} />}
+                      {inSettings && <SettingsView onClose={closeSettings} />}
+                    </div>
                   </div>
-                </div>
-              </main>
+                </main>
+              </div>
             </div>
 
             <nav

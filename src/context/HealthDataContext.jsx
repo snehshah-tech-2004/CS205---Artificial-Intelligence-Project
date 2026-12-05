@@ -35,7 +35,7 @@ export function HealthDataProvider({ children }) {
       setMedications(loaded.medications)
       setDoseLogs(loaded.doseLogs)
       setIsLoaded(true)
-      
+
       // Try to set up file auto-save
       const handleInfo = getFileHandleInfo()
       if (handleInfo && 'showOpenFilePicker' in window) {
@@ -43,15 +43,15 @@ export function HealthDataProvider({ children }) {
         if (handle) {
           fileHandleRef.current = handle
           setFileHandle(handle)
-          
+
           // Load data from file if it's newer
           const fileData = await readFile(handle)
           if (fileData?.moodEntries) {
             const fileDate = fileData.lastSaved ? new Date(fileData.lastSaved) : null
-            const storageDate = loaded.moodEntries.length > 0 
-              ? new Date(Math.max(...loaded.moodEntries.map(e => e.id))) 
+            const storageDate = loaded.moodEntries.length > 0
+              ? new Date(Math.max(...loaded.moodEntries.map(e => e.id)))
               : null
-            
+
             if (!storageDate || (fileDate && fileDate > storageDate)) {
               const fileSleep = fileData.sleepEntries || []
               const fileWater = fileData.waterEntries || []
@@ -106,7 +106,7 @@ export function HealthDataProvider({ children }) {
         }
       }
     }
-    
+
     initialize()
   }, [])
 
@@ -156,7 +156,7 @@ export function HealthDataProvider({ children }) {
       doseLogs,
       lastSaved: new Date().toISOString()
     })
-    
+
     if (success) {
       setFileStatus('saved')
       setTimeout(() => setFileStatus('none'), 2000)
@@ -184,7 +184,7 @@ export function HealthDataProvider({ children }) {
       fileHandleRef.current = handle
       setFileHandle(handle)
       saveFileHandleInfo(handle)
-      
+
       const data = await readFile(handle)
       if (data?.moodEntries) {
         const fileSleep = data.sleepEntries || []
@@ -221,65 +221,66 @@ export function HealthDataProvider({ children }) {
     return false
   }
 
+  // All updates below use functional setState so several quick additions never overwrite each other.
   const addMoodEntry = (entry) => {
-    setMoodEntries([...moodEntries, entry])
+    setMoodEntries((prev) => [...prev, entry])
   }
 
   const deleteMoodEntry = (id) => {
-    setMoodEntries(moodEntries.filter(entry => entry.id !== id))
+    setMoodEntries((prev) => prev.filter((entry) => entry.id !== id))
   }
 
   const updateMoodEntry = (id, changes) => {
-    setMoodEntries(moodEntries.map(entry => (entry.id === id ? { ...entry, ...changes } : entry)))
+    setMoodEntries((prev) => prev.map((entry) => (entry.id === id ? { ...entry, ...changes } : entry)))
   }
 
   const addSleepEntry = (entry) => {
-    setSleepEntries([...sleepEntries, entry])
+    setSleepEntries((prev) => [...prev, entry])
   }
 
   const deleteSleepEntry = (id) => {
-    setSleepEntries(sleepEntries.filter(entry => entry.id !== id))
+    setSleepEntries((prev) => prev.filter((entry) => entry.id !== id))
   }
 
   const addWaterEntry = (entry) => {
-    setWaterEntries([...waterEntries, entry])
+    setWaterEntries((prev) => [...prev, entry])
   }
 
   const deleteWaterEntry = (id) => {
-    setWaterEntries(waterEntries.filter(entry => entry.id !== id))
+    setWaterEntries((prev) => prev.filter((entry) => entry.id !== id))
   }
 
   const addExerciseEntry = (entry) => {
-    setExerciseEntries([...exerciseEntries, entry])
+    setExerciseEntries((prev) => [...prev, entry])
   }
 
   const deleteExerciseEntry = (id) => {
-    setExerciseEntries(exerciseEntries.filter(entry => entry.id !== id))
+    setExerciseEntries((prev) => prev.filter((entry) => entry.id !== id))
   }
 
   const addMealEntry = (entry) => {
-    setMealEntries([...mealEntries, entry])
+    setMealEntries((prev) => [...prev, entry])
   }
 
   const deleteMealEntry = (id) => {
-    setMealEntries(mealEntries.filter(entry => entry.id !== id))
+    setMealEntries((prev) => prev.filter((entry) => entry.id !== id))
   }
 
   const addMedication = (medication) => {
-    setMedications([...medications, medication])
+    setMedications((prev) => [...prev, medication])
   }
 
   const deleteMedication = (id) => {
-    setMedications(medications.filter(med => med.id !== id))
-    setDoseLogs(doseLogs.filter(log => log.medId !== id))
+    setMedications((prev) => prev.filter((med) => med.id !== id))
+    setDoseLogs((prev) => prev.filter((log) => log.medId !== id))
   }
 
   const addDoseLog = (log) => {
-    setDoseLogs([...doseLogs, log])
+    setDoseLogs((prev) => [...prev, log])
   }
 
   const deleteDoseLog = (id) => {
-    setDoseLogs(doseLogs.filter(log => log.id !== id))
+    setDoseLogs((prev) => prev.filter((log) => log.id !== id))
   }
 
   const setAllData = (
