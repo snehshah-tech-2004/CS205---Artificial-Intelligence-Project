@@ -9,6 +9,8 @@ import { useToast } from './Toast'
 import { CardHeader, ErrorText } from './Ui'
 import FileManager from './FileManager'
 import EncryptedBackup from './EncryptedBackup'
+import PrivacyPanel from './PrivacyPanel'
+import JudgeMode from './JudgeMode'
 
 const pad = (n) => String(n).padStart(2, '0')
 
@@ -203,6 +205,10 @@ function SettingsView({ onClose }) {
           </div>
         )}
       </div>
+
+      <PrivacyPanel />
+
+      <JudgeMode />
 
       <div>
         <h2 className="mb-1 text-xl font-extrabold text-gray-900 dark:text-white">{t('settings.dataTitle')}</h2>
