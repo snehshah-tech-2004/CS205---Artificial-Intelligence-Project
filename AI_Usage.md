@@ -1,5 +1,76 @@
 # AI Usage
 
+This document records how AI was used to build this project, what the app's own AI features do, and how the results were
+checked. It is a working log; add new entries at the end of each section.
+
+## 1. Tools used while building
+
+| Tool | Used for |
+| --- | --- |
+| Cursor (AI agents) | Starting from the course base project, extending the React/Vite app, multi-file edits |
+| Claude (chat) | Designing features, writing complete files, code review, debugging, documentation |
+| Gemini API | The AI features that run inside the app (see section 3) |
+
+I directed the work: I chose the features, described the behaviour I wanted, tested every change in the browser (desktop and
+phone), and sent regressions back to be fixed. Much of the JavaScript was written by the assistants; I reviewed behaviour
+rather than writing every line myself.
+
+## 2. Development workflow
+
+1. Describe the feature and its constraints (privacy, accessibility, three languages, no regressions to working logic).
+2. The assistant proposes a design; I accept, change or reject parts of it.
+3. The assistant writes complete files (not fragments) so nothing is half-applied.
+4. I run it, try the demo flow, and report what looks or behaves wrong.
+5. Fixes are made as small as possible, then re-tested.
+
+## 3. AI features inside the app
+
+| Feature | Model use | Guardrails |
+| --- | --- | --- |
+| Smart Capture (Ctrl+K) | Gemini extracts mood, sleep, water, exercise and meals from one sentence into JSON | Server validates and clamps every field, whitelists tag and type ids, ignores instructions inside the text; user reviews and edits before saving |
+| AI insights, weekly report | Gemini summarises daily numbers | Summary contains numbers and tag ids only, never notes; no diagnosis or medication advice |
+| Ask your data | Gemini answers from the 30-day summary | Answers only from the data; crisis language triggers a supportive, non-analytical reply |
+| Note themes | Gemini finds themes in recent notes | Explicit consent screen every time; notes treated strictly as data |
+| Journaling prompts | Gemini writes one reflective question | Instant offline prompt shown first; AI text replaces it only if it arrives |
+| AI Coach (agent) | Gemini with function calling; tools run on the device | Server validates the whole conversation and tool names; tools are read-only except two *proposals* that need a tap on Apply; step cap of 5 |
+| Mood forecast | No LLM: ridge regression trained in the browser | Leave-one-out validation, honest verdict label |
+| Evaluation lab | No LLM: walk-forward backtest and baselines | Reports when the model does *not* beat naive guesses |
+| Adaptive nudges | No LLM: Thompson-sampling bandit | Learns only from my own thumbs; stored on device |
+| Experiments | No LLM: randomised trial statistics | Reports uncertainty and a correlation-vs-cause caveat |
+
+Common safeguards for every cloud call: Firebase sign-in required, per-user rate limits, input size limits, a Local-only mode that
+blocks cloud AI entirely, and logging of status codes only (never user data).
+
+## 4. What I verified, and how
+
+* Manual testing of each feature on desktop and mobile widths, in light and dark mode.
+* Forecast and evaluation: checked that the model beats the baselines on demo data where the true patterns are known, and
+  that it says so honestly when data is too sparse.
+* Experiments: checked the statistics on a simulated dataset with a known effect.
+* API functions: tried empty, oversized and malformed input to confirm they are rejected.
+* Data safety: demo data is tagged and removable, so it can never overwrite real entries.
+
+## 5. Problems found in AI-generated code, and the fix
+
+| Problem | Fix |
+| --- | --- |
+| Several quick additions overwrote each other in the data context | State updates changed to functional updates |
+| Chart gradient helper used as a component broke Recharts | Made it a plain function that returns the SVG definitions |
+| AI replies sometimes arrived as markdown-fenced JSON | Server strips fences and re-validates before use |
+| Long AI replies were cut off | Raised the output token limit |
+| Encoding problems when pasting code (emoji turned into symbols) | Use UTF-8 when reading and writing files |
+
+*(Add anything else you hit here: this table is most convincing when it is specific.)*
+
+## 6. Limits and responsible use
+
+* This is not a medical device and gives no diagnosis. Prompts forbid medical and medication advice.
+* LLM output can be wrong or biased. The app shows the data behind its claims where it can.
+* The mood model is trained on one person's few weeks of data. Its error is shown in the evaluation lab.
+* Privacy: see the in-app Privacy and AI transparency panel and the README.
+
+## Appendix: earlier log
+
 ## Tools used
 - Cursor
 - Claude (planning and prompts)
