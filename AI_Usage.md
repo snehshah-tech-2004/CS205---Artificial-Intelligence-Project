@@ -22,6 +22,12 @@ rather than writing every line myself.
 3. The assistant writes complete files (not fragments) so nothing is half-applied.
 4. I run it, try the demo flow, and report what looks or behaves wrong.
 5. Fixes are made as small as possible, then re-tested.
+6. Before submission: dead-code and stray-file cleanup (`knip`, `depcheck`, import search), a production build, and a test on
+   the deployed site and on real phones.
+
+Example of how I prompted (paraphrased): *"Suggest more big changes for an AI course, then build them all together,
+including the README and this file, with full updated files so nothing breaks."* The assistant first proposed six
+features; I chose all of them.
 
 ## 3. AI features inside the app
 
@@ -32,23 +38,26 @@ rather than writing every line myself.
 | Ask your data | Gemini answers from the 30-day summary | Answers only from the data; crisis language triggers a supportive, non-analytical reply |
 | Note themes | Gemini finds themes in recent notes | Explicit consent screen every time; notes treated strictly as data |
 | Journaling prompts | Gemini writes one reflective question | Instant offline prompt shown first; AI text replaces it only if it arrives |
-| AI Coach (agent) | Gemini with prompted tool use (one JSON action per step); tools run on the device | Server validates the whole conversation and tool names; tools are read-only except two *proposals* that need a tap on Apply; step cap of 5 |
+| AI Coach (agent) | Gemini with prompted tool use: one JSON action per step, either "call this tool" or "final answer"; the tools run on the device | Server validates the whole transcript, tool names and argument sizes; tool results are labelled as data; tools are read-only except two *proposals* that need a tap on Apply; step cap of 6; rate-limited |
 | Mood forecast | No LLM: ridge regression trained in the browser | Leave-one-out validation, honest verdict label |
-| Evaluation lab | No LLM: walk-forward backtest and baselines | Reports when the model does *not* beat naive guesses |
-| Adaptive nudges | No LLM: Thompson-sampling bandit | Learns only from my own thumbs; stored on device |
-| Experiments | No LLM: randomised trial statistics | Reports uncertainty and a correlation-vs-cause caveat |
+| Evaluation lab | No LLM: walk-forward backtest, baselines, prediction intervals, calibration, permutation importance | Reports when the model does *not* beat naive guesses |
+| Adaptive nudges | No LLM: Thompson-sampling contextual bandit | Learns only from my own thumbs; stored on device; shows why it chose each activity |
+| Experiments | No LLM: randomised 14-day trials, Welch CI, permutation test | Reports uncertainty and a correlation-vs-cause caveat |
 
-Common safeguards for every cloud call: Firebase sign-in required, per-user rate limits, input size limits, a Local-only mode that
-blocks cloud AI entirely, and logging of status codes only (never user data).
+Common safeguards for every cloud call: Firebase sign-in required, per-user rate limits, input size limits, a **Local-only
+mode** that blocks cloud AI entirely, and logging of status codes only (never user data).
 
 ## 4. What I verified, and how
 
-* Manual testing of each feature on desktop and mobile widths, in light and dark mode.
+* Manual testing of each feature on desktop and mobile widths, in light and dark mode, and as an installed app on
+  desktop, iPhone and Android.
 * Forecast and evaluation: checked that the model beats the baselines on demo data where the true patterns are known, and
   that it says so honestly when data is too sparse.
 * Experiments: checked the statistics on a simulated dataset with a known effect.
+* Bandit: checked that, with a simulated "good" activity, it converges on it.
 * API functions: tried empty, oversized and malformed input to confirm they are rejected.
 * Data safety: demo data is tagged and removable, so it can never overwrite real entries.
+* Production build and deployed-site test before every submission-relevant push.
 
 ## 5. Problems found in AI-generated code, and the fix
 
@@ -59,15 +68,22 @@ blocks cloud AI entirely, and logging of status codes only (never user data).
 | AI replies sometimes arrived as markdown-fenced JSON | Server strips fences and re-validates before use |
 | Long AI replies were cut off | Raised the output token limit |
 | Encoding problems when pasting code (emoji turned into symbols) | Use UTF-8 when reading and writing files |
-
-*(Add anything else you hit here: this table is most convincing when it is specific.)*
+| Vercel build failed: files such as `Privacy.js` were committed with a capital letter, but the code imports `privacy` (Windows ignores case, Vercel's Linux does not) | Renamed with `git mv` in two steps; now check file names before pushing |
+| AI Coach built on the model provider's native function-calling did not work reliably on my deployment | Rewrote it as a JSON-action loop on the same plain call every other feature uses, and tested the handler against a mocked model |
+| Copies of API files ended up in the wrong folders (`api/Api.js`, `src/utils/Coach.js`, `src/utils/Gemini.js`), one of which was the newer `api.js` | Found with `git ls-files`, `knip` and a manual diff, restored the right file, removed the strays |
+| Installed app showed a blank purple square and the browser tab a grey globe | The manifest and `index.html` pointed at placeholder and missing icons; replaced them with a flower-only icon set |
+| Purple browser/title bar clashed with the app's colours | Theme colour set to white and synced with dark mode |
+| Local-only mode shows a generic error on the older AI cards | Known limitation; the new cards explain it properly |
+| Google Firestore requests blocked on one browser (`ERR_BLOCKED_BY_CLIENT`) | Caused by an ad-blocker extension, not the app; tested in a clean browser |
 
 ## 6. Limits and responsible use
 
 * This is not a medical device and gives no diagnosis. Prompts forbid medical and medication advice.
-* LLM output can be wrong or biased. The app shows the data behind its claims where it can.
+* LLM output can be wrong or biased. The app shows the data behind its claims where it can, including the tool calls the
+  coach made.
 * The mood model is trained on one person's few weeks of data. Its error is shown in the evaluation lab.
 * Privacy: see the in-app Privacy and AI transparency panel and the README.
+* The newest cards are English only; Hindi and Gujarati text for them is future work.
 
 ## Appendix: earlier log
 
