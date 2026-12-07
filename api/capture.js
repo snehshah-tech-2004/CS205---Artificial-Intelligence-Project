@@ -23,7 +23,7 @@ const text = (value, max) => (typeof value === 'string' ? value.replace(/\s+/g, 
 
 function sanitize(data) {
   const out = { mood: null, sleep: null, waterMl: null, exercise: [], meals: [] }
-  if (!data || typeof data !== 'object') return out
+  if (!data || typeof data !== 'object' || Array.isArray(data) || !Object.keys(out).some(key => key in data)) return null
 
   if (data.mood && typeof data.mood === 'object') {
     const value = intIn(data.mood.value, 1, 5)
@@ -101,7 +101,13 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'bad_request' })
   }
 
-  const uid = await verifyUser(idToken)
+  let uid
+  try {
+    uid = await verifyUser(idToken)
+  } catch {
+    console.warn('AI authentication service unavailable')
+    return res.status(503).json({ error: 'auth_unavailable' })
+  }
   if (!uid) return res.status(401).json({ error: 'auth' })
   if (isLimited(`capture:${uid}`, 6)) return res.status(429).json({ error: 'rate' })
 
@@ -127,14 +133,14 @@ export default async function handler(req, res) {
     `The app language is ${languageName}.`,
   ].join('\n')
 
-  const raw = await callGemini({
+  const result = await callGemini({
     system,
     contents: [{ role: 'user', parts: [{ text: `User message:\n${message.trim()}` }] }],
-    maxOutputTokens: 4000,
+    maxOutputTokens: 1600,
     temperature: 0.2,
     json: true,
+    parse: parse,
   })
-  const result = raw ? parse(raw) : null
   if (!result) return res.status(502).json({ error: 'upstream' })
 
   return res.status(200).json(result)

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 import { useLanguage } from '../i18n/LanguageContext'
-import { callApi } from '../utils/api'
+import { aiErrorKeys, callApi } from '../utils/api'
 import { forecastFor, typicalPlan } from '../utils/forecastTools'
 import { setGoalTargets, useGoalTargets } from '../utils/goals'
 import { getTodayFormatted } from '../utils/helpers'
@@ -43,7 +43,7 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 const round = (value, digits = 2) => Number(Number(value).toFixed(digits))
 
 function AgentCoach() {
-  const { language } = useLanguage()
+  const { t, language } = useLanguage()
   const toast = useToast()
   const health = useHealthData()
   const { moodEntries, waterGoal, calorieGoal, setWaterGoal, setCalorieGoal, addWaterEntry } = health
@@ -188,7 +188,7 @@ function AgentCoach() {
       ].slice(-8)
     } catch (err) {
       if (err.name === 'AbortError') return
-      setErrorText(ERRORS[err.kind] || ERRORS.generic)
+      setErrorText(aiErrorKeys[err.kind] ? t(aiErrorKeys[err.kind]) : ERRORS[err.kind] || ERRORS.generic)
     } finally {
       if (abortRef.current === controller) setLoading(false)
     }

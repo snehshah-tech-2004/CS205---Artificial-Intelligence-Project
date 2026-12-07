@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 import { useLanguage } from '../i18n/LanguageContext'
-import { callApi } from '../utils/api'
+import { aiErrorKeys, callApi } from '../utils/api'
 import { entriesFromDraft, toDraft } from '../utils/captureDraft'
 import { fireConfetti } from '../utils/confetti'
 import { getTodayFormatted } from '../utils/helpers'
@@ -117,7 +117,7 @@ function CommandPalette({ onNavigate, isDark, onToggleDark, onTour }) {
       }
     } catch (err) {
       if (err.name === 'AbortError') return
-      setErrorKey(ERRORS[err.kind] || 'cap.errGeneric')
+      setErrorKey(aiErrorKeys[err.kind] || ERRORS[err.kind] || 'cap.errGeneric')
       setStage('error')
     }
   }

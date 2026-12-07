@@ -17,7 +17,13 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'bad_request' })
   }
 
-  const uid = await verifyUser(idToken)
+  let uid
+  try {
+    uid = await verifyUser(idToken)
+  } catch {
+    console.warn('AI authentication service unavailable')
+    return res.status(503).json({ error: 'auth_unavailable' })
+  }
   if (!uid) return res.status(401).json({ error: 'auth' })
   if (isLimited(`insights:${uid}`, 3)) return res.status(429).json({ error: 'rate' })
 
@@ -34,7 +40,7 @@ export default async function handler(req, res) {
   const text = await callGemini({
     system,
     contents: [{ role: 'user', parts: [{ text: summary }] }],
-    maxOutputTokens: 4000,
+    maxOutputTokens: 1200,
     temperature: 0.6,
   })
   if (!text) return res.status(502).json({ error: 'upstream' })

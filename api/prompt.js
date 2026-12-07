@@ -31,7 +31,13 @@ export default async function handler(req, res) {
   }
   const cleanTags = (tags || []).filter((tag) => typeof tag === 'string' && TAG_IDS.includes(tag)).slice(0, 6)
 
-  const uid = await verifyUser(idToken)
+  let uid
+  try {
+    uid = await verifyUser(idToken)
+  } catch {
+    console.warn('AI authentication service unavailable')
+    return res.status(503).json({ error: 'auth_unavailable' })
+  }
   if (!uid) return res.status(401).json({ error: 'auth' })
   if (isLimited(`prompt:${uid}`, 10)) return res.status(429).json({ error: 'rate' })
 
@@ -48,13 +54,13 @@ export default async function handler(req, res) {
     `Write it in ${languageName}.`,
   ].join('\n')
 
-  const raw = await callGemini({
+  const text = await callGemini({
     system,
     contents: [{ role: 'user', parts: [{ text: 'Write the journaling question now.' }] }],
-    maxOutputTokens: 4000,
+    maxOutputTokens: 1200,
     temperature: 0.9,
+    parse: cleanPrompt,
   })
-  const text = raw ? cleanPrompt(raw) : ''
   if (!text) return res.status(502).json({ error: 'upstream' })
 
   return res.status(200).json({ text })

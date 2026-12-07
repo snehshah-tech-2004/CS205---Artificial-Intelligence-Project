@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { buildSummary } from '../utils/healthSummary'
-import { callApi } from '../utils/api'
+import { aiErrorKeys, callApi } from '../utils/api'
 import { CardHeader } from './Ui'
 
 const ERRORS = {
@@ -33,7 +33,7 @@ function AiInsights() {
       setText(data.text)
       setStatus('done')
     } catch (err) {
-      setErrorKey(ERRORS[err.kind] || 'insights.errGeneric')
+      setErrorKey(aiErrorKeys[err.kind] || ERRORS[err.kind] || 'insights.errGeneric')
       setStatus('error')
     }
   }

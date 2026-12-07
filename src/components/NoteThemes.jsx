@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 import { useLanguage } from '../i18n/LanguageContext'
-import { callApi } from '../utils/api'
+import { aiErrorKeys, callApi } from '../utils/api'
 import { dayNumber, parseDate, toKey } from '../utils/analytics'
 import { CardHeader, EmptyState } from './Ui'
 
@@ -27,6 +27,7 @@ function NoteThemes() {
 
   const notes = useMemo(() => {
     const todayNum = dayNumber(toKey(new Date()))
+    let remaining = 10000
     return moodEntries
       .filter((entry) => {
         if (typeof entry.note !== 'string' || !entry.note.trim() || typeof entry.date !== 'string') return false
@@ -36,11 +37,12 @@ function NoteThemes() {
       })
       .sort((a, b) => b.id - a.id)
       .slice(0, MAX_NOTES)
-      .map((entry) => ({
-        date: entry.date.slice(0, 12),
-        mood: Math.min(5, Math.max(1, Math.round(entry.mood))),
-        text: entry.note.trim().slice(0, 300),
-      }))
+      .flatMap((entry) => {
+        const text = entry.note.trim().slice(0, Math.min(300, remaining)).trim()
+        if (!text) return []
+        remaining -= text.length
+        return [{ date: entry.date.slice(0, 12), mood: Math.min(5, Math.max(1, Math.round(entry.mood))), text }]
+      })
   }, [moodEntries])
 
   const send = async () => {
@@ -56,7 +58,7 @@ function NoteThemes() {
       setStage('done')
     } catch (err) {
       if (err.name === 'AbortError') return
-      setErrorKey(ERRORS[err.kind] || 'notes.errGeneric')
+      setErrorKey(aiErrorKeys[err.kind] || ERRORS[err.kind] || 'notes.errGeneric')
       setStage('error')
     }
   }

@@ -1,7 +1,7 @@
-const MODEL = process.env.GEMINI_MODEL || 'gemini-3.7-flash'
-const THINKING_LEVEL = process.env.GEMINI_THINKING_LEVEL
 const ALLOWED_ORIGINS = ['https://localhost', 'capacitor://localhost']
-const RETRY_STATUSES = [429, 500, 503]
+const FAST_MODEL = 'gemini-3.5-flash-lite'
+const DEFAULT_BACKUP = 'gemini-3.7-flash'
+const TRANSIENT = new Set([408, 429, 500, 502, 503, 504])
 
 export const LANGUAGES = { en: 'English', hi: 'Hindi', gu: 'Gujarati' }
 
@@ -18,18 +18,24 @@ export function isLimited(key, max, windowMs = 60000) {
 
 export async function verifyUser(idToken) {
   const key = process.env.FIREBASE_API_KEY || process.env.VITE_FIREBASE_API_KEY
-  if (!key || typeof idToken !== 'string') return null
+  if (typeof idToken !== 'string' || !idToken) return null
+  if (!key) throw new Error('Firebase server key missing')
   try {
     const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${key}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ idToken }),
+      signal: AbortSignal.timeout(4500),
     })
-    if (!res.ok) return null
+    if (!res.ok) {
+      const code = (await res.json().catch(() => ({}))).error?.message
+      if (['INVALID_ID_TOKEN', 'TOKEN_EXPIRED', 'USER_NOT_FOUND', 'USER_DISABLED'].includes(code)) return null
+      throw new Error('Firebase lookup unavailable')
+    }
     const data = await res.json()
     return data.users?.[0]?.localId || null
   } catch {
-    return null
+    throw new Error('Firebase lookup unavailable')
   }
 }
 
@@ -49,54 +55,57 @@ export function setCors(req, res) {
   return false
 }
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-
-// Only status codes and finish reasons are logged, never user data.
-export async function callGemini({ system, contents, maxOutputTokens = 4000, temperature = 0.6, json = false }) {
-  const body = JSON.stringify({
-    systemInstruction: { parts: [{ text: system }] },
-    contents,
-    generationConfig: {
-      temperature,
-      maxOutputTokens,
-      ...(json ? { responseMimeType: 'application/json' } : {}),
-      ...(THINKING_LEVEL ? { thinkingConfig: { thinkingLevel: THINKING_LEVEL } } : {}),
-    },
-  })
-
-  for (let attempt = 0; attempt < 2; attempt += 1) {
+// At most two attempts. Each deadline covers downloading and parsing the reply.
+export async function callGemini({ system, contents, maxOutputTokens = 1500, temperature = 0.6, json = false, parse }) {
+  const apiKey = process.env.GEMINI_API_KEY?.trim()
+  if (!apiKey) {
+    console.error('AI configuration: missing Gemini key')
+    return null
+  }
+  const primary = process.env.GEMINI_MODEL?.trim() || FAST_MODEL
+  const backup = process.env.GEMINI_FALLBACK_MODEL?.trim() || (primary === FAST_MODEL ? DEFAULT_BACKUP : FAST_MODEL)
+  const models = [primary, backup]
+  for (const [index, model] of models.entries()) {
+    const configured = index === 0 && process.env.GEMINI_THINKING_LEVEL?.trim().toUpperCase()
+    const level = configured || (model === DEFAULT_BACKUP ? 'LOW' : undefined)
+    const generationConfig = { temperature, maxOutputTokens }
+    if (json) generationConfig.responseMimeType = 'application/json'
+    if (level) generationConfig.thinkingConfig = { thinkingLevel: level }
+    const started = Date.now()
     try {
       const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
         {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': process.env.GEMINI_API_KEY || '',
-          },
-          body,
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+          signal: AbortSignal.timeout(index === 0 ? 8000 : 6500),
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig }),
         }
       )
-
-      if (response.ok) {
-        const data = await response.json()
-        const candidate = data.candidates?.[0]
-        const text = (candidate?.content?.parts || [])
-          .map((part) => part.text || '')
-          .join('')
-          .trim()
-        if (text) return text
-        console.error('gemini empty reply:', candidate?.finishReason || data.promptFeedback?.blockReason || 'unknown')
-      } else {
-        console.error('gemini status:', response.status)
-        if (!RETRY_STATUSES.includes(response.status)) return null
+      if (!response.ok) {
+        console.warn('Gemini HTTP', model, response.status, Date.now() - started)
+        // A backup may support generation when the configured model or its settings do not.
+        if (TRANSIENT.has(response.status) || ([400, 404].includes(response.status) && backup !== primary)) continue
+        return null
       }
+
+      const data = await response.json()
+      const candidate = data.candidates?.[0]
+      const reason = candidate?.finishReason
+      if (data.promptFeedback?.blockReason || (reason && !['STOP', 'MAX_TOKENS'].includes(reason))) {
+        console.warn('Gemini stopped', model, reason || 'blocked')
+        return null
+      }
+      const answer = (candidate?.content?.parts || []).filter(part => !part.thought)
+        .map(part => part.text || '').join('').trim()
+      if (answer && reason !== 'MAX_TOKENS') {
+        const value = parse ? parse(answer) : answer
+        if (value) return value
+      }
+      console.warn('Gemini incomplete response', model, reason || 'unknown')
     } catch {
-      console.error('gemini network error')
+      console.warn('Gemini transport or response error', model, Date.now() - started)
     }
-
-    if (attempt === 0) await wait(900)
   }
-
   return null
 }

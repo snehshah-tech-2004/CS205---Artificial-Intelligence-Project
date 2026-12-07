@@ -44,7 +44,13 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'bad_request' })
   }
 
-  const uid = await verifyUser(idToken)
+  let uid
+  try {
+    uid = await verifyUser(idToken)
+  } catch {
+    console.warn('AI authentication service unavailable')
+    return res.status(503).json({ error: 'auth_unavailable' })
+  }
   if (!uid) return res.status(401).json({ error: 'auth' })
   if (isLimited(`report:${uid}`, 4)) return res.status(429).json({ error: 'rate' })
 
@@ -62,14 +68,14 @@ export default async function handler(req, res) {
     `Write all text in ${languageName}.`,
   ].join('\n')
 
-  const text = await callGemini({
+  const report = await callGemini({
     system,
     contents: [{ role: 'user', parts: [{ text: summary }] }],
-    maxOutputTokens: 4000,
+    maxOutputTokens: 1200,
     temperature: 0.6,
     json: true,
+    parse: parseReport,
   })
-  const report = text ? parseReport(text) : null
   if (!report) return res.status(502).json({ error: 'upstream' })
 
   return res.status(200).json(report)

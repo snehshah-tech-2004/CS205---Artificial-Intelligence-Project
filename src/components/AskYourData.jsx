@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { buildSummary } from '../utils/healthSummary'
-import { callApi } from '../utils/api'
+import { aiErrorKeys, callApi } from '../utils/api'
 import { CardHeader, EmptyState } from './Ui'
 
 const MAX_LEN = 500
@@ -54,7 +54,7 @@ function AskYourData() {
       setMessages([...history, { role: 'assistant', text: data.text }])
     } catch (err) {
       if (err.name === 'AbortError') return
-      setErrorKey(ERRORS[err.kind] || 'ask.errGeneric')
+      setErrorKey(aiErrorKeys[err.kind] || ERRORS[err.kind] || 'ask.errGeneric')
     } finally {
       if (abortRef.current === controller) setLoading(false)
     }

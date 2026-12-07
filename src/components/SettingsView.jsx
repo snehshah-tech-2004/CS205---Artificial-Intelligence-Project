@@ -10,6 +10,7 @@ import { CardHeader, ErrorText } from './Ui'
 import FileManager from './FileManager'
 import EncryptedBackup from './EncryptedBackup'
 import PrivacyPanel from './PrivacyPanel'
+import AiChecks from './AiChecks'
 import JudgeMode from './JudgeMode'
 
 const pad = (n) => String(n).padStart(2, '0')
@@ -206,6 +207,7 @@ function SettingsView({ onClose }) {
         )}
       </div>
 
+      {new URLSearchParams(window.location.search).get('ai-check') === '1' && <AiChecks />}
       <PrivacyPanel />
 
       <JudgeMode />

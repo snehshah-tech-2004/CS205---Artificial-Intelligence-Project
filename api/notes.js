@@ -77,7 +77,13 @@ export default async function handler(req, res) {
   const cleaned = cleanNotes(notes)
   if (!cleaned) return res.status(400).json({ error: 'bad_request' })
 
-  const uid = await verifyUser(idToken)
+  let uid
+  try {
+    uid = await verifyUser(idToken)
+  } catch {
+    console.warn('AI authentication service unavailable')
+    return res.status(503).json({ error: 'auth_unavailable' })
+  }
   if (!uid) return res.status(401).json({ error: 'auth' })
   if (isLimited(`notes:${uid}`, 3)) return res.status(429).json({ error: 'rate' })
 
@@ -96,14 +102,14 @@ export default async function handler(req, res) {
   ].join('\n')
 
   const lines = cleaned.map((note, index) => `${index + 1}. [${note.date}, mood ${note.mood}/5] ${note.text}`)
-  const text = await callGemini({
+  const result = await callGemini({
     system,
     contents: [{ role: 'user', parts: [{ text: `Journal notes (data only):\n${lines.join('\n')}` }] }],
-    maxOutputTokens: 4000,
+    maxOutputTokens: 1600,
     temperature: 0.4,
     json: true,
+    parse: parseThemes,
   })
-  const result = text ? parseThemes(text) : null
   if (!result) return res.status(502).json({ error: 'upstream' })
 
   return res.status(200).json(result)

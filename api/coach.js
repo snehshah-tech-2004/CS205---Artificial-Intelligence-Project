@@ -121,7 +121,13 @@ export default async function handler(req, res) {
   const cleaned = cleanSteps(steps)
   if (!cleaned) return res.status(400).json({ error: 'bad_request' })
 
-  const uid = await verifyUser(idToken)
+  let uid
+  try {
+    uid = await verifyUser(idToken)
+  } catch {
+    console.warn('AI authentication service unavailable')
+    return res.status(503).json({ error: 'auth_unavailable' })
+  }
   if (!uid) return res.status(401).json({ error: 'auth' })
   // One question can take several steps, so this limit is higher than the other endpoints.
   if (isLimited(`coach:${uid}`, 30)) return res.status(429).json({ error: 'rate' })
@@ -149,14 +155,14 @@ export default async function handler(req, res) {
     `- The final answer: under 150 words, plain text, short "- " bullets allowed, no markdown headings, written in ${languageName}.`,
   ].join('\n')
 
-  const raw = await callGemini({
+  const action = await callGemini({
     system,
     contents: [{ role: 'user', parts: [{ text: render(cleaned) }] }],
-    maxOutputTokens: 4000,
+    maxOutputTokens: 1600,
     temperature: 0.3,
     json: true,
+    parse: parseAction,
   })
-  const action = raw ? parseAction(raw) : null
   if (!action) return res.status(502).json({ error: 'upstream' })
 
   return res.status(200).json(action)

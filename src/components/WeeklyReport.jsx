@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { buildSummary } from '../utils/healthSummary'
-import { callApi } from '../utils/api'
+import { aiErrorKeys, callApi } from '../utils/api'
 import { computeWeeklyStats } from '../utils/weeklyStats'
 import { MOOD_EMOJI, moodEmoji } from '../utils/moods'
 import { useToast } from './Toast'
@@ -202,7 +202,7 @@ function WeeklyReport() {
       setAi({ headline: data.headline, highlights: data.highlights, tip: data.tip })
       setStatus('done')
     } catch (err) {
-      setErrorKey(ERRORS[err.kind] || 'wr.errGeneric')
+      setErrorKey(aiErrorKeys[err.kind] || ERRORS[err.kind] || 'wr.errGeneric')
       setStatus('error')
     }
   }
