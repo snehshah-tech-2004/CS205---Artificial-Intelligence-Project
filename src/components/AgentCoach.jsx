@@ -12,7 +12,7 @@ import { useDailyGoals } from '../utils/useDailyGoals'
 import { useToast } from './Toast'
 import { CardHeader } from './Ui'
 
-const MAX_STEPS = 5
+const MAX_STEPS = 6
 const CHIPS = [
   'Help me sleep better this week',
   'Plan tomorrow to give my mood the best chance',
@@ -158,42 +158,33 @@ function AgentCoach() {
     setInput('')
     setTrace((list) => [...list, { type: 'user', text }])
 
-    const contents = [...historyRef.current, { role: 'user', parts: [{ text }] }]
+    const steps = [...historyRef.current, { role: 'user', text }]
     let finalText = ''
 
     try {
       for (let step = 0; step < MAX_STEPS; step += 1) {
-        const data = await callApi('/api/coach', { contents, language }, controller.signal)
-        const content = data?.content
-        if (!content || !Array.isArray(content.parts)) throw new Error('bad response')
-        contents.push(content)
+        const data = await callApi('/api/coach', { steps, language }, controller.signal)
 
-        const calls = content.parts.filter((part) => part.functionCall)
-        const said = content.parts.filter((part) => typeof part.text === 'string').map((part) => part.text).join('').trim()
-
-        if (calls.length === 0) {
-          finalText = said
+        if (data?.action === 'answer' && typeof data.text === 'string') {
+          finalText = data.text
           break
         }
+        if (data?.action !== 'tool' || typeof data.name !== 'string') throw new Error('bad response')
 
-        const responses = []
-        calls.forEach((part) => {
-          const { name, args } = part.functionCall
-          const result = runTool(name, args && typeof args === 'object' ? args : {})
-          setTrace((list) => [...list, { type: 'tool', name, args: args || {}, result }])
-          responses.push({ functionResponse: { name, response: result } })
-        })
-        contents.push({ role: 'user', parts: responses })
+        const args = data.args && typeof data.args === 'object' ? data.args : {}
+        const result = runTool(data.name, args)
+        setTrace((list) => [...list, { type: 'tool', name: data.name, args, result }])
+        steps.push({ role: 'tool_call', name: data.name, args }, { role: 'tool_result', name: data.name, result })
       }
 
       if (!finalText) finalText = 'I ran out of steps before finishing. Please ask again, a little more specifically.'
       setTrace((list) => [...list, { type: 'answer', text: finalText }])
 
-      // Keep only plain text turns for follow-ups (no tool traffic to replay).
+      // Follow-ups only replay the plain question and answer, not the tool traffic.
       historyRef.current = [
         ...historyRef.current,
-        { role: 'user', parts: [{ text }] },
-        { role: 'model', parts: [{ text: finalText.slice(0, 2900) }] },
+        { role: 'user', text },
+        { role: 'assistant', text: finalText.slice(0, 1400) },
       ].slice(-8)
     } catch (err) {
       if (err.name === 'AbortError') return
