@@ -138,3 +138,13 @@ The revised client uses bounded requests and can make one additional attempt wit
 Verification included a production build, 14 Node tests with simulated Firebase and Gemini responses, and a Chromium exercise of all seven feature screens with synthetic responses. The browser imported the sample through File Manager. The 90-day sample produced 89 model rows and 69 walk-forward predictions. It contains synthetic data generated with the project’s existing demo generator. The on-device forecast, what-if calculation, backtest, mood drivers, experiment analysis and nudge reward update were also exercised.
 
 The public deployment returned 401 to unauthenticated requests on all seven routes. Signed-in production generation, answer quality and end-to-end latency still need to be measured after deployment. Open the site with ?ai-check=1, sign in, and select Run live AI checks in Settings. The checks submit synthetic examples, including a Coach tool round-trip, and display each result and elapsed time. Provider availability, quotas and network conditions affect the result.
+
+### December 7, 2026 — Production outage follow-up
+
+The signed-in checks still passed only three of seven cloud features after the model switch. Production logs showed both Gemini models returning HTTP 503 for Capture and several primary attempts ending at the eight-second deadline. Changing model names alone did not resolve the outage.
+
+Codex added on-device operations for supported inputs. Local-only mode runs these immediately. In cloud mode the server marks exhausted transient failures, allowing the client to show a device result and pause normal cloud attempts for 30 seconds. Cloud diagnostics bypass this pause and report only cloud responses. The device checks run separately in local-only mode. Sign-in errors and provider safety stops do not trigger automatic recovery.
+
+Device results are labeled. Capture recognizes explicit quantities and opens its review screen. Insights and Report summarize logged days. Chat supports defined numeric queries and dates. Coach can read an overview or use the existing trained mood forecast. Note Themes counts words by distinct notes and the journaling card keeps its built-in question bank. Open-ended generation, nuanced interpretation and multilingual free-text understanding still depend on the cloud. Most device command patterns use English.
+
+The production build and 21 automated tests passed locally. A simulated provider outage also exercised the shared client and all seven device paths, including a Coach tool round-trip, and verified zero network requests in local-only mode. This patch still requires deployment and verification in the user's signed-in browser.

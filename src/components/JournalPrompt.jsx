@@ -45,7 +45,7 @@ function JournalPrompt({ mood, tags, onUse }) {
         { mood: mood ?? null, tags: (tags || []).slice(0, 6), language },
         controller.signal
       )
-      if (requestId.current === current && typeof data.text === 'string' && data.text.trim()) {
+      if (data.source !== 'device' && requestId.current === current && typeof data.text === 'string' && data.text.trim()) {
         setPrompt({ key, text: data.text.trim(), ai: true })
       }
     } catch {
@@ -73,6 +73,7 @@ function JournalPrompt({ mood, tags, onUse }) {
             <span aria-hidden="true">💡 </span>
             {prompt.ai ? prompt.text : t(prompt.key)}
           </p>
+          {!prompt.ai && <p className="text-xs">On-device prompt</p>}
           {prompt.ai && (
             <p className="mt-1 text-xs text-amber-700/80 dark:text-amber-300/70">✨ {t('prompt.ai')}</p>
           )}

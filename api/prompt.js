@@ -60,7 +60,7 @@ export default async function handler(req, res) {
     maxOutputTokens: 1200,
     temperature: 0.9,
     parse: cleanPrompt,
-  })
+  }, res)
   if (!text) return res.status(502).json({ error: 'upstream' })
 
   return res.status(200).json({ text })

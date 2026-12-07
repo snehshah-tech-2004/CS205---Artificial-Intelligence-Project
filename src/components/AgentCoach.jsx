@@ -239,14 +239,14 @@ function AgentCoach() {
 
       {localOnly && (
         <p className="mb-4 rounded-2xl bg-sky-50 px-4 py-3 text-sm text-sky-900 dark:bg-sky-950/30 dark:text-sky-200">
-          {ERRORS.local}
+          On-device Coach · Try “forecast”, “latest water” or “average sleep”.
         </p>
       )}
 
       {trace.length === 0 && (
         <div className="mb-4 flex flex-wrap gap-2">
-          {CHIPS.map((chip) => (
-            <button key={chip} type="button" onClick={() => ask(chip)} disabled={loading || localOnly} className="chip text-left">
+          {(localOnly ? ['forecast', 'latest water', 'average sleep'] : CHIPS).map((chip) => (
+            <button key={chip} type="button" onClick={() => ask(chip)} disabled={loading} className="chip text-left">
               {chip}
             </button>
           ))}
@@ -354,7 +354,6 @@ function AgentCoach() {
         rows={2}
         placeholder="Ask for a plan, an explanation, or a what-if…"
         className="field"
-        disabled={localOnly}
       />
       <div className="mt-2 flex items-center justify-between gap-3">
         <span className="text-xs text-gray-400">{input.length} / 400</span>
@@ -364,7 +363,7 @@ function AgentCoach() {
               New chat
             </button>
           )}
-          <button type="button" onClick={() => ask(input)} disabled={loading || localOnly || !input.trim()} className="btn-primary">
+          <button type="button" onClick={() => ask(input)} disabled={loading || !input.trim()} className="btn-primary">
             Ask
           </button>
         </div>

@@ -27,7 +27,7 @@ function PrivacyPanel() {
         <div className="min-w-0">
           <p className="text-sm font-semibold text-gray-900 dark:text-white">Local-only mode</p>
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            Blocks every request to the cloud AI. On-device features keep working.
+            Use built-in summaries, keyword counts, simple capture and forecast tools instantly. Open-ended Gemini generation requires cloud access.
           </p>
         </div>
         <button

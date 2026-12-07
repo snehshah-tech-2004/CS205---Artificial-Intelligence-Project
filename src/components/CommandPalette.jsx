@@ -109,10 +109,10 @@ function CommandPalette({ onNavigate, isDark, onToggleDark, onTour }) {
       const next = toDraft(data)
       const empty = !next.mood && !next.sleep && !next.water && next.exercise.length === 0 && next.meals.length === 0
       if (empty) {
-        setErrorKey('cap.nothing')
+        setErrorKey(data.source === 'device' ? 'On-device capture: try “I drank 500 ml of water” or “I walked for 20 minutes”.' : 'cap.nothing')
         setStage('error')
       } else {
-        setDraft(next)
+        setDraft({ ...next, source: data.source })
         setStage('review')
       }
     } catch (err) {
@@ -424,6 +424,7 @@ function CommandPalette({ onNavigate, isDark, onToggleDark, onTour }) {
 
             {stage === 'review' && draft && (
               <div className="overflow-y-auto">
+                {draft.source === 'device' && <p className="p-3 text-sm">On-device capture · Check the recognized entries before saving.</p>}
                 <CaptureReview
                   draft={draft}
                   setDraft={setDraft}

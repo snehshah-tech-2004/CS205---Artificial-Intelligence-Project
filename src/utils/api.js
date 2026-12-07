@@ -1,4 +1,5 @@
-﻿import { auth } from '../firebase'
+﻿import { deviceAnswer } from './deviceAnswers'
+import { auth } from '../firebase'
 import { isLocalOnly } from './privacy'
 
 // Empty on the web (same origin). Set VITE_API_BASE to the full Vercel URL for a native app build.
@@ -11,7 +12,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function callApi(path, body, signal) {
+export async function callCloudApi(path, body, signal) {
   // Local-only mode: nothing is ever sent to the cloud AI.
   if (isLocalOnly()) throw new ApiError('local')
 
@@ -41,7 +42,7 @@ export async function callApi(path, body, signal) {
     })
     if (res.status === 401) throw new ApiError('signin')
     if (res.status === 429) throw new ApiError('limit')
-    if (res.status === 502) throw new ApiError('provider')
+    if (res.status === 502) throw new ApiError(res.headers.get('X-AI-Availability') === 'temporary' ? 'unavailable' : 'provider')
     if (res.status === 503) throw new ApiError('service')
     if (res.status === 504) throw new ApiError('timeout')
     if (!res.ok) throw new ApiError('generic')
@@ -57,6 +58,23 @@ export async function callApi(path, body, signal) {
   } finally {
     clearTimeout(timer)
     signal?.removeEventListener('abort', cancel)
+  }
+}
+
+let retryCloudAfter = 0
+
+export async function callApi(path, body, signal) {
+  if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError')
+  if (isLocalOnly()) return deviceAnswer(path, body)
+  const user = auth.currentUser
+  if (!user) throw new ApiError('signin')
+  if (Date.now() < retryCloudAfter) return deviceAnswer(path, body)
+  try {
+    return await callCloudApi(path, body, signal)
+  } catch (error) {
+    if (signal?.aborted || auth.currentUser !== user || error.kind !== 'unavailable') throw error
+    retryCloudAfter = Date.now() + 30000
+    return deviceAnswer(path, body)
   }
 }
 

@@ -80,3 +80,15 @@ test('Firebase outage has a different status from expired sign-in', async t => {
   t.mock.method(globalThis, 'fetch', () => Promise.resolve(new Response(null, { status: 503 })))
   assert.equal((await invoke('insights', { summary })).code, 503)
 })
+test('only an availability failure enables the device fallback', async t => {
+  const replies = [new Response(null, {status:503}), new Response(null, {status:503}),
+    Response.json({promptFeedback:{blockReason:'SAFETY'}})]
+  setup(t, replies)
+  const headers = new Map()
+  const res = {setHeader(key,value) { headers.set(key,value) }}
+  await callGemini({system:'test',contents:[]},res)
+  assert.equal(headers.get('X-AI-Availability'),'temporary')
+  headers.clear()
+  await callGemini({system:'test',contents:[]},res)
+  assert.equal(headers.size,0)
+})

@@ -45,6 +45,7 @@ export function setCors(req, res) {
   if (ALLOWED_ORIGINS.includes(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin)
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
+    res.setHeader('Access-Control-Expose-Headers', 'X-AI-Availability')
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
     res.setHeader('Vary', 'Origin')
   }
@@ -56,7 +57,7 @@ export function setCors(req, res) {
 }
 
 // At most two attempts. Each deadline covers downloading and parsing the reply.
-export async function callGemini({ system, contents, maxOutputTokens = 1500, temperature = 0.6, json = false, parse }) {
+export async function callGemini({ system, contents, maxOutputTokens = 1500, temperature = 0.6, json = false, parse }, res) {
   const apiKey = process.env.GEMINI_API_KEY?.trim()
   if (!apiKey) {
     console.error('AI configuration: missing Gemini key')
@@ -65,7 +66,9 @@ export async function callGemini({ system, contents, maxOutputTokens = 1500, tem
   const primary = process.env.GEMINI_MODEL?.trim() || FAST_MODEL
   const backup = process.env.GEMINI_FALLBACK_MODEL?.trim() || (primary === FAST_MODEL ? DEFAULT_BACKUP : FAST_MODEL)
   const models = [primary, backup]
+  let unavailable = false
   for (const [index, model] of models.entries()) {
+    unavailable = false
     const configured = index === 0 && process.env.GEMINI_THINKING_LEVEL?.trim().toUpperCase()
     const level = configured || (model === DEFAULT_BACKUP ? 'LOW' : undefined)
     const generationConfig = { temperature, maxOutputTokens }
@@ -85,7 +88,8 @@ export async function callGemini({ system, contents, maxOutputTokens = 1500, tem
       if (!response.ok) {
         console.warn('Gemini HTTP', model, response.status, Date.now() - started)
         // A backup may support generation when the configured model or its settings do not.
-        if (TRANSIENT.has(response.status) || ([400, 404].includes(response.status) && backup !== primary)) continue
+        unavailable = TRANSIENT.has(response.status)
+        if (unavailable || ([400, 404].includes(response.status) && backup !== primary)) continue
         return null
       }
 
@@ -104,8 +108,10 @@ export async function callGemini({ system, contents, maxOutputTokens = 1500, tem
       }
       console.warn('Gemini incomplete response', model, reason || 'unknown')
     } catch {
+      unavailable = true
       console.warn('Gemini transport or response error', model, Date.now() - started)
     }
   }
+  if (unavailable) res?.setHeader?.('X-AI-Availability', 'temporary')
   return null
 }

@@ -88,7 +88,7 @@ export default async function handler(req, res) {
     contents: toContents(cleaned),
     maxOutputTokens: 1200,
     temperature: 0.5,
-  })
+  }, res)
   if (!text) return res.status(502).json({ error: 'upstream' })
 
   return res.status(200).json({ text })

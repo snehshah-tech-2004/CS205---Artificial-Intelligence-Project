@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { callApi } from '../utils/api'
+import { deviceAnswer } from '../utils/deviceAnswers'
+import { callCloudApi } from '../utils/api'
 import { useLocalOnly } from '../utils/privacy'
 
 const summary = 'Days with data: 1 of 7. Daily water goal: 2000 ml.\n2026-12-06: water 1500ml, sleep 8h, mood 4/5.'
@@ -41,21 +42,21 @@ export default function AiChecks() {
   const ref = useRef(null)
   const local = useLocalOnly()
   useEffect(() => () => ref.current?.abort(), [])
-  useEffect(() => { if (local) ref.current?.abort() }, [local])
+  useEffect(() => { ref.current?.abort(); setRows([]) }, [local])
   async function run() {
-    if (ref.current || local) return
+    if (ref.current) return
     const controller = new AbortController()
     ref.current = controller
     setRows([])
     setRunning(true)
-    const send = (route, data) => callApi('/api/' + route, { ...data, language: 'en' }, controller.signal)
+    const send = (route, data) => local ? deviceAnswer('/api/' + route, data) : callCloudApi('/api/' + route, { ...data, language: 'en' }, controller.signal)
     try {
       for (const [name, check] of checks) {
         if (controller.signal.aborted) break
         const start = performance.now()
         let status
         try {
-          status = await check(send) ? 'Passed' : 'Unexpected answer'
+          status = await check(send) ? (local ? 'Device check passed' : 'Cloud passed') : 'Unexpected answer'
         } catch (err) {
           status = err.kind || 'Request failed'
         }
@@ -70,9 +71,9 @@ export default function AiChecks() {
   }
   return (
     <section className="card">
-      <h2 className="text-lg font-bold">Live AI checks</h2>
-      <p className="my-2 text-sm">Send seven synthetic examples through your signed-in session. Each check displays its result and elapsed time. Your entries stay untouched.</p>
-      <button className="btn-primary" disabled={running || local} onClick={run}>{running ? 'Checking…' : 'Run live AI checks'}</button>
+      <h2 className="text-lg font-bold">{local ? 'On-device checks' : 'Live AI checks'}</h2>
+      <p className="my-2 text-sm">{local ? 'Test seven built-in tools with synthetic examples on this device.' : 'Test seven cloud features with synthetic examples through your signed-in session.'}</p>
+      <button className="btn-primary" disabled={running} onClick={run}>{running ? 'Checking…' : local ? 'Run on-device checks' : 'Run live AI checks'}</button>
       {local && <p>Local-only mode is enabled.</p>}
       <ul className="mt-3 space-y-1" aria-live="polite">{rows.map(row => <li key={row.name}>{row.name} · {row.status} · {row.seconds} s</li>)}</ul>
     </section>

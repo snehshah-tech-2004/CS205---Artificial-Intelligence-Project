@@ -109,7 +109,7 @@ export default async function handler(req, res) {
     temperature: 0.4,
     json: true,
     parse: parseThemes,
-  })
+  }, res)
   if (!result) return res.status(502).json({ error: 'upstream' })
 
   return res.status(200).json(result)

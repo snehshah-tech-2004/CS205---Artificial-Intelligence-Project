@@ -128,7 +128,7 @@ function NoteThemes() {
             </span>
             <div className="min-w-0">
               <p className="text-sm font-bold text-indigo-900 dark:text-indigo-100">
-                {t(`notes.sentiment.${result.sentiment}`)}
+                {result.sentiment ? t(`notes.sentiment.${result.sentiment}`) : 'On-device keywords'}
               </p>
               <p className="mt-1 break-words text-sm text-indigo-900 dark:text-indigo-100">{result.summary}</p>
             </div>
