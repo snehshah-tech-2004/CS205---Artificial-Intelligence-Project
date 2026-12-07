@@ -1,4 +1,4 @@
-# AI Usage
+﻿# AI Usage
 
 This document records how AI was used to build this project, what the app's own AI features do, and how the results were
 checked. It is a working log; add new entries at the end of each section.
@@ -32,7 +32,7 @@ rather than writing every line myself.
 | Ask your data | Gemini answers from the 30-day summary | Answers only from the data; crisis language triggers a supportive, non-analytical reply |
 | Note themes | Gemini finds themes in recent notes | Explicit consent screen every time; notes treated strictly as data |
 | Journaling prompts | Gemini writes one reflective question | Instant offline prompt shown first; AI text replaces it only if it arrives |
-| AI Coach (agent) | Gemini with function calling; tools run on the device | Server validates the whole conversation and tool names; tools are read-only except two *proposals* that need a tap on Apply; step cap of 5 |
+| AI Coach (agent) | Gemini with prompted tool use (one JSON action per step); tools run on the device | Server validates the whole conversation and tool names; tools are read-only except two *proposals* that need a tap on Apply; step cap of 5 |
 | Mood forecast | No LLM: ridge regression trained in the browser | Leave-one-out validation, honest verdict label |
 | Evaluation lab | No LLM: walk-forward backtest and baselines | Reports when the model does *not* beat naive guesses |
 | Adaptive nudges | No LLM: Thompson-sampling bandit | Learns only from my own thumbs; stored on device |

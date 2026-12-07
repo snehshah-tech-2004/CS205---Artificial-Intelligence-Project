@@ -1,4 +1,5 @@
-import { auth } from '../firebase'
+﻿import { auth } from '../firebase'
+import { isLocalOnly } from './privacy'
 
 // Empty on the web (same origin). Set VITE_API_BASE to the full Vercel URL for a native app build.
 export const API_BASE = import.meta.env.VITE_API_BASE || ''
@@ -11,6 +12,9 @@ export class ApiError extends Error {
 }
 
 export async function callApi(path, body, signal) {
+  // Local-only mode: nothing is ever sent to the cloud AI.
+  if (isLocalOnly()) throw new ApiError('local')
+
   const idToken = await auth.currentUser?.getIdToken()
   if (!idToken) throw new ApiError('signin')
 

@@ -1,4 +1,4 @@
-# Mood Tracker: an AI-powered wellbeing journal
+﻿# Mood Tracker: an AI-powered wellbeing journal
 
 A React + Vite web app (installable as a PWA) for tracking mood, sleep, water, exercise, meals and medication, with
 on-device machine learning and a set of Gemini-powered AI features. Built for UCR CS205 (Artificial Intelligence), Fall 2026.
@@ -21,7 +21,7 @@ English, Hindi and Gujarati. Light and dark mode. Accessible (text size, high co
 | --- | --- | --- |
 | Mood forecast and what-if sliders | Ridge regression, standardised features, lambda picked by leave-one-out cross-validation | On device |
 | Model evaluation lab | Walk-forward backtest, three naive baselines, 80% prediction intervals with measured coverage, calibration, permutation feature importance | On device |
-| AI Coach | LLM agent with function calling: reads data, runs the forecast, proposes changes the user confirms | Gemini + device tools |
+| AI Coach | LLM agent with tool use (JSON actions): reads data, runs the forecast, proposes changes the user confirms | Gemini + device tools |
 | Adaptive nudges | Contextual bandit (Thompson sampling, Beta beliefs per mood context) | On device |
 | Experiments | Randomised 14-day N-of-1 trials, Welch confidence interval, permutation test | On device |
 | Smart Capture | LLM information extraction to a validated JSON draft the user reviews | Gemini |
