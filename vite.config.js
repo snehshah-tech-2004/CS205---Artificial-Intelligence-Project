@@ -6,18 +6,33 @@ const firebaseRequest =
   /^https:\/\/(?:[a-z0-9-]+\.)?(?:firestore\.googleapis\.com|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|firebaseinstallations\.googleapis\.com|firebasestorage\.googleapis\.com|firebase\.googleapis\.com|firebaseio\.com|firebaseapp\.com)(?:\/|$)/i
 
 export default defineConfig({
+  build: {
+    // Split big libraries into their own files: faster first load and no 500 kB warning.
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ['react', 'react-dom'],
+          recharts: ['recharts'],
+          firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore'],
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'icons/*.png'],
       manifest: {
-        name: 'Mood Tracker',
-        short_name: 'MoodTracker',
+        name: 'Mood Tracking App',
+        short_name: 'Mood Tracker',
+        description: 'Track mood, sleep, water, exercise and meals, with on-device forecasts and a private AI coach.',
+        categories: ['health', 'lifestyle'],
         display: 'standalone',
         start_url: '/',
-        theme_color: '#4F46E5',
-        background_color: '#EFF6FF',
+        scope: '/',
+        theme_color: '#ffffff',
+        background_color: '#ffffff',
         icons: [
           {
             src: 'icons/icon-192.png',
