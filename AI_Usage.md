@@ -148,3 +148,7 @@ Codex added on-device operations for supported inputs. Local-only mode runs thes
 Device results are labeled. Capture recognizes explicit quantities and opens its review screen. Insights and Report summarize logged days. Chat supports defined numeric queries and dates. Coach can read an overview or use the existing trained mood forecast. Note Themes counts words by distinct notes and the journaling card keeps its built-in question bank. Open-ended generation, nuanced interpretation and multilingual free-text understanding still depend on the cloud. Most device command patterns use English.
 
 The production build and 21 automated tests passed locally. A simulated provider outage also exercised the shared client and all seven device paths, including a Coach tool round-trip, and verified zero network requests in local-only mode. This patch still requires deployment and verification in the user's signed-in browser.
+
+### December 7, 2026 - Signed-in production verification
+
+All seven on-device checks passed on the deployed app. Each displayed 0.0 s at the timer's one-decimal precision. Four of seven live Gemini checks passed: AI Insights (7.8 s), Ask Your Data (6.8 s), Note Themes (1.4 s), and Journal Prompt (1.0 s). Capture, AI Coach, and Weekly Report returned unavailable in this run. The device checks verify the built-in features independently of Gemini availability.
