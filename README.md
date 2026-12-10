@@ -17,7 +17,7 @@ Log your day in one sentence. Get a mood forecast that is *honestly* evaluated. 
 
 **English · हिन्दी · ગુજરાતી**  |  Light & dark  |  Works offline  |  Accessible
 
-[**Live demo**](https://YOUR-VERCEL-URL.vercel.app) · [Report a bug](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/issues) · UCR CS205, Fall 2026
+[**Live demo**][(https://cs-205-artificial-intelligence-proj.vercel.app/) · [Report a bug](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/issues) · UCR CS205, Fall 2026
 
 <br/>
 
