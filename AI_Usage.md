@@ -1,89 +1,182 @@
-﻿# AI Usage
-
-This document records how AI was used to build this project, what the app's own AI features do, and how the results were
-checked. It is a working log; add new entries at the end of each section.
+# AI Usage
 
 ## 1. Tools used while building
 
-| Tool | Used for |
-| --- | --- |
-| Cursor (AI agents) | Starting from the course base project, extending the React/Vite app, multi-file edits |
-| Claude (chat) | Designing features, writing complete files, code review, debugging, documentation |
-| Gemini API | The AI features that run inside the app (see section 3) |
+I extended the CS205 starter app into a personal mood and habit journal. My main decisions were what the user should be able to do, where the data should go, when an AI suggestion needs confirmation and how I would decide whether a feature worked. The assistants wrote substantial portions of the implementation. I gave them requirements, tried the results and used what I observed to guide the next change.
 
-I directed the work: I chose the features, described the behaviour I wanted, tested every change in the browser (desktop and
-phone), and sent regressions back to be fixed. Much of the JavaScript was written by the assistants; I reviewed behaviour
-rather than writing every line myself.
+| Tool | How I used it | Decision or check I owned |
+| --- | --- | --- |
+| **Claude, free version** | I used the chat to discuss ideas, compare possible additions, request complete files, review failures and draft documentation. Claude also proposed features during planning. | I selected the features to keep and asked how each would fit the existing journal. The chat’s proposed code became something I could run and question. |
+| **ChatGPT / Codex** | Helped trace seven cloud routes, implement and test provider recovery, prepare a synthetic sample, and revise the presentation and this record. | I ran the commands, applied the patches, managed production settings, tested the signed-in site, reported timings and chose to add a device fallback. |
+
+**One requirement I can trace directly to production testing:** I wanted Gemini to answer first when cloud AI was enabled. If the provider was temporarily unavailable, supported questions should still get a clearly labeled local answer. I tested alternative model settings, supplied the server errors, then asked for that behavior explicitly. The final implementation and the separate cloud and device test results are in commits `340c744` and `6f10c1d`.
 
 ## 2. Development workflow
 
-1. Describe the feature and its constraints (privacy, accessibility, three languages, no regressions to working logic).
-2. The assistant proposes a design; I accept, change or reject parts of it.
-3. The assistant writes complete files (not fragments) so nothing is half-applied.
-4. I run it, try the demo flow, and report what looks or behaves wrong.
-5. Fixes are made as small as possible, then re-tested.
-6. Before submission: dead-code and stray-file cleanup (`knip`, `depcheck`, import search), a production build, and a test on
-   the deployed site and on real phones.
+The starter repository already supplied the 1–5 mood scale, daily and weekly mood graphs and JSON import/export. I built on that shared data model. First I added the daily habits that give a mood entry context. Next came the journal, analytics, account sync and privacy controls. Once the app had a useful history, I added features that read the same entries: a capture draft, a personal forecast, an evaluation lab and tools for asking questions.
 
-Example of how I prompted (paraphrased): *"Suggest more big changes for an AI course, then build them all together,
-including the README and this file, with full updated files so nothing breaks."* The assistant first proposed six
-features; I chose all of them.
+I described the desired behavior in chat, reviewed suggested designs, asked for changes as complete files or focused patches, ran the result and reported what happened. For example, the assistants suggested a group of advanced features for the AI course. I chose to include evaluation, adaptive suggestions, experiments and the Coach. My role included choosing and refining those proposals. Git records the resulting edits. An individual commit does not identify who originally suggested every line.
+
+**How an entry moves through the code.** A tracker or Capture Review sends a confirmed change to `HealthDataContext`. Entries use stable IDs and dates, timestamps and fields appropriate to each tracker. The browser persists the tracker arrays and goals in localStorage. Signed-in sync reads and writes `users/{uid}` in Firestore. On sign-in, records merge by ID and the stored account identifier helps keep another account’s local records out of the merge. The journal renders entries by day. Summary and model utilities aggregate the entries so the same data can support history, forecasts and reports.
+
+### Commit-by-commit record
+
+The links below follow the main branch from the instructor’s starter through the final screenshot and sample-data update. Each link opens the full diff, including dependency, asset and documentation changes. The outcome column explains why the change matters. Empty checkpoints are identified explicitly.
+
+
+#### Course base and daily trackers
+
+| Commit | Date | Change and outcome |
+| --- | --- | --- |
+| [495ce28](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/495ce2870f9b218117932f14c920837871702d84) | 2026-11-10 | The course supplied a React/Vite app with a 1–5 mood scale, graphs and JSON data exchange. This is the baseline for my feature claims. |
+| [a80f3fb](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/a80f3fb4c1f76b321f94b6fd23044cc0d9424430) | 2026-11-29 | Set explicit Cursor constraints on folder structure, validation, secrets and explanations. These were my starting instructions for generated edits. |
+| [73856fa](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/73856fa0c1fb9ad6a6dc336d738c9b636785329d) | 2026-11-29 | Made the same tracker usable on a phone and in dark mode before expanding the data model. |
+| [55713be](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/55713bed3238a0a0b24f1f84261097faaa0b0bd7) | 2026-11-29 | Recorded a clean checkpoint before sleep work. The Git tree did not change. |
+| [5953860](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/59538607a9c297aaa067e39d13e7abbe11ca8bf1) | 2026-11-29 | Added bedtime, wake time, sleep duration and quality with a weekly view. This made sleep available alongside mood. |
+| [23bfe6a](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/23bfe6a3f7a7277323da1d03a4d4a9ab959c0f64) | 2026-11-29 | Added water entries, daily progress and a weekly view so hydration could become a model input. |
+| [a7c3d1d](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/a7c3d1de1919aaea36fb6de7da864c0e108b622a) | 2026-11-29 | Added activity type, duration and calories to the shared record and displayed weekly exercise. |
+| [c140e79](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/c140e79e4cd40e31fa9a5399f9e021f4d92f5f42) | 2026-11-30 | Added meal records and calorie goals, making food intake available to the same dashboard and analytics. |
+| [f66e630](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/f66e630f25b376956f85b4435e25eec80676254b) | 2026-11-30 | Created a second checkpoint before reminders. The Git tree did not change. |
+| [e84ebc8](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/e84ebc8574ebf0871b4fb6069f160ad7fabed3aa) | 2026-11-30 | Added medication schedules and dose tracking. Medication stays outside the numerical Gemini summary and mood-model inputs. |
+| [acebfaf](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/acebfaf1a9da4d0767a4a9155388f32c73707668) | 2026-11-30 | Attached optional journal text to a mood entry so a user could remember its context. |
+| [36a00f5](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/36a00f58fc98fa760711e75a6e4eb68067cad61c) | 2026-11-30 | Made notes visible and editable from the historical entry rather than requiring a new mood log. |
+
+#### Analytics, account storage and accessibility
+
+| Commit | Date | Change and outcome |
+| --- | --- | --- |
+| [de0f7c0](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/de0f7c0b0c960ffcd365bfc109885d6ec8d05f0f) | 2026-11-30 | Introduced Analytics with calculated statistics, goals and the mood trend, all based on the existing records. |
+| [9fe08ea](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/9fe08eab66de46d8fc1571634a64a2e76251e133) | 2026-11-30 | Connected calendar heatmap and sleep/mood comparison views to date-based aggregation. |
+| [51fa7de](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/51fa7de9599ea12baff7fa3b896565dd795e6a77) | 2026-11-30 | Added an onboarding tour, accessibility changes and reminders to help users find and revisit the trackers. |
+| [90e2076](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/90e207609af01135166e2ecca83374dda8a53b2d) | 2026-11-30 | Added Firebase initialization and dependencies, preparing account-backed storage. |
+| [0081988](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/0081988d7f0c73cfe2ea2aa59b82d77a89025cf1) | 2026-11-30 | Added login and per-user cloud sync, including logic to combine compatible local and cloud records. |
+| [1527827](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/1527827065d86edb8097b0a855de98dc38b8c501) | 2026-11-30 | Added password-protected backup and restore alongside plain JSON. The utility derives a key from the supplied passphrase. |
+| [ec1dd41](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/ec1dd411edc19ba94f2c870961f159bf93be889e) | 2026-11-30 | Recorded the deployment link in the AI usage document. |
+| [0e93789](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/0e937896930f4162dc82feb65728c1b45b7456d4) | 2026-11-30 | Corrected wording in the usage document. This commit changed documentation only. |
+| [3731ec2](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/3731ec214b959d3ff694971bb50e487e14119c8f) | 2026-11-30 | Added selectable accent palettes using shared color settings so screens could reuse one theme. |
+| [65558b7](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/65558b734dfb4518c12c00652cdac60fe20680d1) | 2026-11-30 | Introduced language context and dictionaries and translated multiple tracker, onboarding, sync and settings surfaces. |
+| [d91abe2](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/d91abe2b76e17df22ff15424ed671c7f079f7b9c) | 2026-12-01 | Configured the installable web app, manifest assets and service worker build support. |
+
+#### Cloud AI and interface redesign
+
+| Commit | Date | Change and outcome |
+| --- | --- | --- |
+| [18a230a](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/18a230a33e249083f5f334ab9a04d52e99e6e1f2) | 2026-12-01 | Extended translations to history, analytics, import/export and sign-in, including a language picker before login. |
+| [c087396](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/c0873962d35d03868e93f3ff54f09244158baa69) | 2026-12-01 | Added the first Gemini insights route and React card. The browser supplies a bounded daily summary and the function holds the secret. |
+| [9e372e1](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/9e372e170c2279a7816109de2cd1f79aafbdae60) | 2026-12-01 | Added progress sharing for aggregate statistics, with a clipboard fallback. |
+| [bab6d3f](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/bab6d3f7aa917830660fb4415ed5405e14e40749) | 2026-12-01 | Introduced the shared visual foundation and navigation used by later screens. |
+| [c88bc28](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/c88bc28ab8e30a84ce436f399d861bf1d9107f62) | 2026-12-01 | Reworked the dashboard around daily progress and an emoji mood picker so logging starts on one screen. |
+| [bf0394a](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/bf0394a00add1b1eae3171ed27481f54f8102a71) | 2026-12-01 | Standardized weekly charts and row heights and revised the reminder display. |
+| [dc7a219](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/dc7a2190074a0e10981919df9552c1787985fcd3) | 2026-12-01 | Applied the same component styles to history, analytics, data controls and login. |
+| [bf79d4b](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/bf79d4b3ddcf92d59e8716dcdc7a2bcd079223f2) | 2026-12-01 | Fixed narrow-screen overflow and moved mobile header controls. The hero responds to the current mood. |
+| [658a290](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/658a2903b3dfda9defd18903321243ef230e4c8a) | 2026-12-02 | Added earned achievements and celebrations, rapid logging and the app’s flower branding. |
+| [13d6599](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/13d6599f0fc41b6ce2d209f90c17f16496cc6a76) | 2026-12-02 | Added activity tags and comparisons between habits and mood, including sample thresholds for reporting differences. |
+| [792e8ae](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/792e8ae3a815424ed996bbd1327bd514f50a955a) | 2026-12-02 | Added guided breathing patterns, a quick-log shortcut and a dismissible low-mood invitation. |
+| [f6537e5](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/f6537e577fe71b84e5d5b9a264cdf94065e78a2c) | 2026-12-03 | Added data-grounded chat and extracted common Gemini, authentication and summary logic for reuse. |
+| [d193ea7](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/d193ea7910202a71cd1c75d74363164d5ddd2262) | 2026-12-03 | Improved validation of conversation history and provider retry/logging when answers failed. |
+
+#### Reporting, journal and personal models
+
+| Commit | Date | Change and outcome |
+| --- | --- | --- |
+| [357b4f2](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/357b4f20d8a3136d8f1f49fc31bcbb59cd990d6f) | 2026-12-03 | Repaired the chart gradient and added a weekly numerical report, generated highlights and PNG sharing. |
+| [8567351](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/8567351d997be51236876b272fee128aaed71a77) | 2026-12-03 | Separated the always-available journal question from note analysis, which requires permission to send the selected notes. |
+| [d3f5528](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/d3f55280625d1d15b17295a252582d2dc83ce29e) | 2026-12-03 | Replaced simple history navigation with a calendar journal and day detail. Added year-in-pixels, settings, printed monthly reports and voice-note entry where supported. |
+| [a6c7051](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/a6c70517c58be4c1ad5f87d2b7733b90d6d886e9) | 2026-12-04 | Added Mood Buddy, XP, daily quests, rhythm summaries, haptics and swipe navigation as incentives to keep logging. |
+| [45de612](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/45de61239d50da7d0215ff7d651f28745f23163d) | 2026-12-04 | Combined the command palette and editable AI capture with a browser-trained forecast. Functional context updates fixed lost entries during rapid saves. |
+| [d34d0ab](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/d34d0ab24e262ba894b37ac933bf9a11b3e6614f) | 2026-12-05 | Created the walk-forward evaluation toolkit and UI with baselines, intervals, calibration and held-out feature importance. |
+| [4aacc93](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/4aacc93d060acb601a0e08b565e313a885163464) | 2026-12-05 | Added UI for feedback-driven nudges and randomized personal experiments. Companion logic was integrated in later commits. |
+| [e966c56](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/e966c56a68257d911db1d6f0efa4d6d966b30904) | 2026-12-05 | Connected the privacy panel and Judge Mode to Settings and wired the new analytics cards into the app. |
+| [af7cba2](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/af7cba23df665cebfdf089331f17ad32b815e49b) | 2026-12-05 | Integrated the Coach interface and forecast tools, checked in helper modules and a source dump, and expanded the AI log. Some helper paths needed later cleanup. |
+| [69451d1](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/69451d144f0eaf0f2f2231ec91221096e8254441) | 2026-12-05 | Updated the README to explain the expanded project and how to run it. |
+
+#### Integration, deployment fixes and packaging
+
+| Commit | Date | Change and outcome |
+| --- | --- | --- |
+| [588e851](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/588e8513afd911e9f70097d0dc1b87c4e798f98c) | 2026-12-05 | Renamed utilities to match Linux import casing and placed the Coach handler under the API directory. |
+| [d36e6cb](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/d36e6cbd0e47884ccf69473683291ab1ed054520) | 2026-12-06 | Replaced the Coach’s original tool-call integration with one validated JSON action per ordinary Gemini request. |
+| [52dd204](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/52dd2045ca7d3d1fd5c534f1a5b094508767a7ce) | 2026-12-06 | Removed duplicate or misplaced client/server code and restored the correct shared API client with its local-only check. |
+| [b37b8c5](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/b37b8c508ff0729cd2909da9f1e8a99de0adb184) | 2026-12-06 | Added Capacitor configuration and app icon assets and updated package and HTML references. |
+| [3850c4c](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/3850c4cce7c36d612cd36dcdadfe803ffade787f) | 2026-12-06 | Polished the installed app icon and title bar, added an error boundary and split the production bundles. |
+| [18125d8](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/18125d8a6710a709ec89d0cc630f79d5a73820d9) | 2026-12-06 | Added eleven screenshots and revised the README to show the working interface. Its actual diff covered images and README. |
+| [1c5f023](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/1c5f02317d85fd9aea1f2c834b86f44b2a26144c) | 2026-12-06 | Revised AI_Usage.md in a separate documentation commit with the same subject as the preceding one. |
+
+#### Reliability, production checks and final demo assets
+
+| Commit | Date | Change and outcome |
+| --- | --- | --- |
+| [92bda89](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/92bda891874f322db665dbd012b4b247d9bec6eb) | 2026-12-07 | Added bounded requests, backup model handling, result checks, translated failure explanations, seven live checks, sample data and API regression tests. |
+| [340c744](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/340c7440d155c9b2726e9e2ef681d37dcc3de188) | 2026-12-07 | Added restricted on-device routes, a transient-outage signal and a 30-second cloud pause. The extra tests covered device answers and guarded fallback. |
+| [6f10c1d](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/6f10c1d3b2b17fdf272fcf9d2728c40363ca586d) | 2026-12-07 | Recorded the signed-in production comparison and per-route timing results. |
+| [cf6ce33](https://github.com/snehshah-tech-2004/CS205---Artificial-Intelligence-Project/commit/cf6ce33d7d9eb9152bdcfd0162f2dbfe427d1523) | 2026-12-07 | Replaced the Capture screenshot, removed the old all_src.txt export and added the root video-sample.json file. This was a packaging and demo-data change. |
 
 ## 3. AI features inside the app
 
-| Feature | Model use | Guardrails |
+| Feature | What happens with the user’s data | Decision the user can see |
 | --- | --- | --- |
-| Smart Capture (Ctrl+K) | Gemini extracts mood, sleep, water, exercise and meals from one sentence into JSON | Server validates and clamps every field, whitelists tag and type ids, ignores instructions inside the text; user reviews and edits before saving |
-| AI insights, weekly report | Gemini summarises daily numbers | Summary contains numbers and tag ids only, never notes; no diagnosis or medication advice |
-| Ask your data | Gemini answers from the 30-day summary | Answers only from the data; crisis language triggers a supportive, non-analytical reply |
-| Note themes | Gemini finds themes in recent notes | Explicit consent screen every time; notes treated strictly as data |
-| Journaling prompts | Gemini writes one reflective question | Instant offline prompt shown first; AI text replaces it only if it arrives |
-| AI Coach (agent) | Gemini with prompted tool use: one JSON action per step, either "call this tool" or "final answer"; the tools run on the device | Server validates the whole transcript, tool names and argument sizes; tool results are labelled as data; tools are read-only except two *proposals* that need a tap on Apply; step cap of 6; rate-limited |
-| Mood forecast | No LLM: ridge regression trained in the browser | Leave-one-out validation, honest verdict label |
-| Evaluation lab | No LLM: walk-forward backtest, baselines, prediction intervals, calibration, permutation importance | Reports when the model does *not* beat naive guesses |
-| Adaptive nudges | No LLM: Thompson-sampling contextual bandit | Learns only from my own thumbs; stored on device; shows why it chose each activity |
-| Experiments | No LLM: randomised 14-day trials, Welch CI, permutation test | Reports uncertainty and a correlation-vs-cause caveat |
+| **Smart Capture** | The cloud route parses one short message into a draft of mood, sleep, water, exercise and meals. The handler checks types, ranges and allowed categories. Supported local commands extract explicit amounts or durations. | The review screen lets the user edit, select or discard entries. Saving happens only after confirmation. |
+| **AI Insights** | Builds a 30-day summary of daily values and activity tags. The device path computes averages over days with an observation for each metric. | Results distinguish generated observations from on-device calculations. Missing sleep entries do not become zero-hour nights in the local average. |
+| **Ask Your Data** | Sends the numerical summary and a bounded conversation history. Local lookup supports specific metrics, averages and dates. | A dated answer can be checked in the journal. An unsupported device question returns examples of supported wording. |
+| **AI Coach** | Gemini returns one JSON action at a time. The browser can get an overview, use the forecast or what-if model, or read goals. Tool results return on the next step. The loop has a six-step cap. | A goal change or water log becomes a proposal that requires Apply. The device Coach supports narrower lookup and forecast requests. |
+| **Weekly Report** | Computes weekly statistics locally. Gemini can turn the summary into a headline, highlights and a tip. The handler validates the returned shape. The device report summarizes observed values. | The report can be exported as an image. An incomplete generated response can be retried before display. |
+| **Note Themes** | After explicit consent, the app selects up to 40 recent notes, at most 300 characters each, within a 10,000-character total. The cloud groups themes. Device mode counts words by distinct notes. | Local keywords are labeled. A local count does not claim to have inferred sentiment. |
+| **Journal Prompt** | The interface immediately offers a translated question from a prompt bank. With cloud AI enabled, a tailored question can replace it after a successful response. | The user can begin writing while generation is pending. |
+| **Mood Forecast and what-if** | Local ridge regression uses prior mood, sleep, exercise, water and calorie goal ratios, and weekend status. Training requires at least 14 usable rows. The model compares regularization strengths with leave-one-out validation. | Sliders change the assumed plan. The estimate, typical error, model card and reliability label let the user interpret the result. |
+| **Evaluation Lab** | Walks forward from earlier training days to later test days and periodically refits the model. Compares yesterday’s mood, the recent seven-day mean and the historical mean. Also computes interval coverage, calibration and held-out permutation importance. | The lab reports how far predictions missed in mood points. A weak or losing result is visible. |
+| **Adaptive Nudge and Experiments** | A contextual bandit uses Thompson sampling and local thumbs feedback to choose an activity. An experiment preassigns seven treatment and seven usual days over 14 days. It reports assigned-group and observed-behavior comparisons. | “Why this suggestion?” helps explain a nudge. Experiments show sample size, uncertainty and an insufficient-data state until each group has four usable days. |
 
-Common safeguards for every cloud call: Firebase sign-in required, per-user rate limits, input size limits, a **Local-only
-mode** that blocks cloud AI entirely, and logging of status codes only (never user data).
+**Cloud request boundaries.** Shared helpers verify the Firebase token, handle native-app preflight and apply per-user, per-feature limits. Routes validate inputs before sending a request. The app supplies aggregate numbers and activity tags for numerical insights. Capture sends the sentence typed for that purpose. Note Themes separately requests permission for note text. The Gemini secret stays in Vercel configuration. Diagnostic logs identify the model, status, elapsed time or finish reason without printing note text.
+
+**Outage behavior.** In normal mode the server can try a backup model. When it identifies an exhausted transient provider failure, the client can use an on-device operation and pause ordinary cloud attempts for 30 seconds. Explicit local-only mode uses the device immediately. Live diagnostics call the cloud path directly so a local answer cannot earn a cloud pass. Safety stops and invalid sign-in are handled separately.
 
 ## 4. What I verified, and how
 
-* Manual testing of each feature on desktop and mobile widths, in light and dark mode, and as an installed app on
-  desktop, iPhone and Android.
-* Forecast and evaluation: checked that the model beats the baselines on demo data where the true patterns are known, and
-  that it says so honestly when data is too sparse.
-* Experiments: checked the statistics on a simulated dataset with a known effect.
-* Bandit: checked that, with a simulated "good" activity, it converges on it.
-* API functions: tried empty, oversized and malformed input to confirm they are rejected.
-* Data safety: demo data is tagged and removable, so it can never overwrite real entries.
-* Production build and deployed-site test before every submission-relevant push.
+| Evidence | What it establishes | What to look at |
+| --- | --- | --- |
+| Browser and mobile checks | The earlier development log records testing desktop and mobile widths, light/dark modes, installation and real phones. | Dashboard, mobile, journal and dark-mode screenshots show actual layouts. |
+| Automated checks | The project’s two test files report **21 passing tests**. The API tests use simulated providers. Device tests cover capture, dates, aggregates, keywords, forecast and local prompts. | Run `node --test tests/ai-routes.test.mjs tests/device-answers.test.mjs`. Run `npm run build` separately to check the production bundle. |
+| Browser import and demo data | The synthetic video JSON contains 90 days and 1,010 tracker entries. In that fixture December 6 has 1,900 ml of water. The fixture produced 89 usable model rows and 69 walk-forward predictions in the documented check. | Import into a dedicated demo account. Compare the dated lookup with the same day in Journal. |
+| **Captured evaluation result** | The supplied Evaluation Lab screenshot shows a separate run with **70 predictions out of 90**, model MAE **0.57**, yesterday **0.90**, seven-day mean **0.77**, historical mean **0.77**. The displayed improvement is **26%**. Interval coverage is **72%** against an 80% target over 65 eligible days. | Use the screenshot’s numbers when presenting that slide. Fixture results and screenshots can come from different account histories. |
+| Model and experiment behavior | The original development log records simulation checks for a known pattern, nudge learning and a known experiment effect. The supplied experiment screen independently shows day one, zero usable days and the four-per-group condition. | Compare assigned vs. actual behavior and inspect the count before interpreting the estimate. |
+| Signed-in production checks | On December 7, **7/7 device checks passed**, each displayed as 0.0 seconds at one-decimal resolution. **4/7 cloud checks passed** in the recorded final run. | See the per-feature measurements below and the preserved verification entry at the end. |
 
-## 5. Problems found in AI-generated code, and the fix
+| Feature | Signed-in cloud result on Dec 7 | On-device result |
+| --- | --- | --- |
+| Capture | Unavailable, 9.3 s | Passed |
+| AI Insights | Passed, 7.8 s | Passed |
+| Ask Your Data | Passed, 6.8 s | Passed |
+| AI Coach | Unavailable, 14.8 s | Passed |
+| Weekly Report | Unavailable, 2.5 s | Passed |
+| Note Themes | Passed, 1.4 s | Passed |
+| Journal Prompt | Passed, 1.0 s | Passed |
 
-| Problem | Fix |
-| --- | --- |
-| Several quick additions overwrote each other in the data context | State updates changed to functional updates |
-| Chart gradient helper used as a component broke Recharts | Made it a plain function that returns the SVG definitions |
-| AI replies sometimes arrived as markdown-fenced JSON | Server strips fences and re-validates before use |
-| Long AI replies were cut off | Raised the output token limit |
-| Encoding problems when pasting code (emoji turned into symbols) | Use UTF-8 when reading and writing files |
-| Vercel build failed: files such as `Privacy.js` were committed with a capital letter, but the code imports `privacy` (Windows ignores case, Vercel's Linux does not) | Renamed with `git mv` in two steps; now check file names before pushing |
-| AI Coach built on the model provider's native function-calling did not work reliably on my deployment | Rewrote it as a JSON-action loop on the same plain call every other feature uses, and tested the handler against a mocked model |
-| Copies of API files ended up in the wrong folders (`api/Api.js`, `src/utils/Coach.js`, `src/utils/Gemini.js`), one of which was the newer `api.js` | Found with `git ls-files`, `knip` and a manual diff, restored the right file, removed the strays |
-| Installed app showed a blank purple square and the browser tab a grey globe | The manifest and `index.html` pointed at placeholder and missing icons; replaced them with a flower-only icon set |
-| Purple browser/title bar clashed with the app's colours | Theme colour set to white and synced with dark mode |
-| Local-only mode shows a generic error on the older AI cards | Known limitation; the new cards explain it properly |
-| Google Firestore requests blocked on one browser (`ERR_BLOCKED_BY_CLIENT`) | Caused by an ad-blocker extension, not the app; tested in a clean browser |
+An earlier public-route check returned 401 without a Firebase session. That checked authentication and route availability. The signed-in tests above exercised generation. A successful one-off report followed by a failed report in a later run is why I kept the full results in the log.
 
-## 6. Limits and responsible use
+## 5. Problems found in AI-generated work and how I handled them
 
-* This is not a medical device and gives no diagnosis. Prompts forbid medical and medication advice.
-* LLM output can be wrong or biased. The app shows the data behind its claims where it can, including the tool calls the
-  coach made.
-* The mood model is trained on one person's few weeks of data. Its error is shown in the evaluation lab.
-* Privacy: see the in-app Privacy and AI transparency panel and the README.
-* The newest cards are English only; Hindi and Gujarati text for them is future work.
+| What happened | Investigation and change | Remaining boundary |
+| --- | --- | --- |
+| Capture could add several entries quickly and lose one. | Multiple updates could read the same old state. The context switched to functional state updates so each addition uses the latest array. | Capture still needs human review for a mistaken amount, date or category. |
+| Weekly charts could appear empty. | The gradient definition was wrapped in a component Recharts ignored. A plain function now returns the SVG definitions the chart expects. | Confirm visual output as well as compilation when changing charts. |
+| Chat or structured output could arrive truncated, fenced or malformed. | Earlier commits adjusted token budgets, normalized history and stripped JSON fences. The later shared client added deadlines, response checks, one further attempt where applicable, and filtering of thought parts. | A syntactically valid answer can still be wrong. |
+| Coach tool calling did not work reliably in deployment. | I reported the failure. The implementation moved to one validated JSON action per step over the ordinary Gemini call. The browser runs the named tool and shows its trace. | The tool allowlist, argument checks, step cap and approval cards limit what a response can do. |
+| Files compiled on Windows and failed on Vercel. | Mixed-capitalization utility names differed from their import paths. Case-only renames and placement of the Coach API handler fixed the Linux build path. | A local build and the tracked Git filenames both need checking. |
+| Generated copies of API code appeared under unexpected paths. | A file inventory and diffs identified the correct client helper. Stray copies were removed and the local-only guard was restored. | Preserving the newest logic mattered more than blindly deleting duplicate names. |
+| The installed app had the wrong icon and title-bar appearance. | Replaced placeholder assets and corrected manifest, HTML and theme-color handling. Added an error boundary and split large bundles. | A successful native-wrapper configuration alone does not establish an app-store release. |
+| Long notes sometimes failed before generation. | Forty notes of 300 characters could exceed the server’s 10,000-character cap. The client now budgets the total before submission. | Note text still requires explicit consent. |
+| Multiple AI screens showed the same generic failure. | Signed-in checks and Vercel logs separated provider 429/503 responses and transport timeouts from app validation and sign-in failures. Changing models helped individual runs but could not ensure availability. | The UI reports cloud and device checks separately. Open-ended generation still depends on the provider. |
+| Pasted files sometimes showed broken emoji; Firestore calls failed in one browser. | The historical log records UTF-8 handling for copied text and a clean-browser check that isolated a blocking extension. | These observations came from the development log. They are separate from the production Gemini failures. |
+
+## 6. Limits, privacy and responsible use
+
+- **Forecast quality.** The 1–5 score is self-reported. Small histories, missed entries and changing routines affect a personal model. Typical error, a baseline comparison and interval coverage help interpret it. A what-if slider changes an assumption and estimates an association. It cannot establish that a habit causes a change in mood.
+- **Timing of inputs.** When scoring a historical day the model can use that day’s recorded habits. For tomorrow, the app uses typical or user-chosen plan values. A walk-forward score therefore describes performance with the available historical features. A future plan may differ from what the person actually does.
+- **User control.** A user confirms Capture entries and Coach proposals. Local-only mode blocks cloud AI requests. Signed-in Firestore sync is a separate feature. Local-only AI does not turn a synced account into a device-only data store.
+- **Sensitive text.** Standard numerical summaries omit journal notes. Note Themes asks for consent. Cloud AI can produce inaccurate, biased or overly confident wording. Prompts restrict diagnosis and medical or medication advice. These features support reflection.
+- **Storage and imports.** A password-protected export uses PBKDF2 and AES-GCM. Ordinary JSON exports contain readable data. Judge Mode skips dates holding real data and tags its entries for removal. Importing a full JSON backup replaces tracker collections. I use a separate demo account for video data.
+- **Availability and language.** A transient outage can activate bounded local operations for supported inputs. Free-form reasoning and nuanced interpretation still depend on Gemini. Most local command grammar is English. Core screens have English, Hindi and Gujarati dictionaries, while some newer analytical cards remain English-only.
+- **What the results support.** A synthetic demonstration and one signed-in run establish behavior on the tested data and at the time of the check. A displayed time of 0.0 s is rounded. Neither the demo nor a single 14-day self-experiment establishes clinical effectiveness.
 
 ## Appendix: earlier log
 
@@ -128,27 +221,3 @@ mode** that blocks cloud AI entirely, and logging of status codes only (never us
 - Step 7 and navigation redesign: generated with Claude (chat). The History tab was replaced by a Journal with an interactive month calendar (mood colours and dots for other tracked data), a day-detail panel where notes can be edited or entries deleted, and search across notes, activities and moods. The mood heatmap became an interactive Year in Pixels (tap a day for its detail, tap a mood to highlight those days). The Data Management tab moved into a Settings view (gear icon) together with custom goals (water and calories sync with the account, sleep and exercise targets are stored on the device), accessibility options (text size, high contrast, reduce motion), a printable monthly report (opens a print-ready page to save as PDF, journal notes only if the user ticks a box) and the backup tools. Voice notes use the browser's SpeechRecognition (hidden where unsupported). The dashboard hero lets the user log a mood or add 250 ml of water in one tap. Limitations: voice input depends on the browser's speech service, the reduce-motion switch affects CSS animations and the moving background while confetti and count-up follow the system setting, and sleep and exercise targets are not synced between devices.
 - Engagement layer: generated with Claude (chat). A Mood Buddy companion drawn as an inline SVG reacts to the day's mood, gains accessories as it levels up (sprout, bow tie, party hat, crown) and talks when tapped (all text translated). XP and levels are derived from the user's existing entries (so they sync with the account and need no extra storage): points per logged mood, note, sleep, water goal, exercise, meal and medication day, plus a bonus for the longest streak and for completing all three daily quests. Daily quests are three tasks picked deterministically from the date, evaluated from the day's data. A rhythm card shows average mood by weekday and by time of day, computed locally with a minimum number of samples before anything is claimed. Light haptic feedback on saves and swipe gestures to move between tabs on phones. Limitations: XP weights are my own design choices, haptics are not supported on iOS, and the buddy animation respects reduced-motion settings.
 - Command palette, Smart Capture, mood forecast and sidebar: generated with Claude (chat). Smart Capture: a Vercel function (api/capture.js) asks Gemini to turn one free-text message into structured JSON (mood, sleep, water, exercise, meals); the server validates every field (types, ranges, whitelisted tags and categories), the client shows an editable review screen with per-item checkboxes, and nothing is saved until the user confirms (human in the loop). AI-estimated calories are flagged. The palette also has local shortcuts (e.g. "mood 4", "water 500") and navigation/app actions with full keyboard support. Mood forecast: a ridge regression model is trained entirely in the browser on the user's own days (features: previous-day mood, sleep, exercise, water ratio, calorie ratio, weekend), with missing habit values imputed by column means, regularisation chosen by leave-one-out cross-validation, and the error compared with a "predict the average" baseline; the card shows the model's coefficients as plain-language effects, an actual-vs-predicted chart, a what-if simulator and an honest verdict ("reliable", "weak" or "no reliable pattern yet"). HealthDataContext was changed to functional state updates, fixing a bug where several quick additions of the same type could overwrite each other. A sticky sidebar navigation replaces the top tabs on large screens. Limitations: the forecast needs at least 14 days of data, correlations are not causation, and AI capture can misread messages (hence the review step).
-
-## December 7, 2026 — AI reliability and video preparation
-
-Codex traced Smart Capture, AI Insights, Ask Your Data, AI Coach, Weekly Report, Note Themes and Journal Prompt from their React screens through Firebase verification to their Vercel functions. All seven share a Gemini client. The previous client could wait indefinitely for a response, and some invalid structured replies went straight to a generic error. Note Themes could send 40 notes of 300 characters each even though the server accepted only 10,000 characters in total.
-
-The revised client uses bounded requests and can make one additional attempt with a second Gemini model when generation is unavailable, incomplete or fails the feature’s output checks. The default primary is gemini-3.5-flash-lite, and the default backup is gemini-3.7-flash. A deployment can override the models with GEMINI_MODEL and GEMINI_FALLBACK_MODEL. Safety stops end generation. The API distinguishes a failed authentication service from an invalid session. Note Themes enforces the existing total before sending the confirmed selection. Capture still opens its review screen, and Coach proposals still require confirmation.
-
-Verification included a production build, 14 Node tests with simulated Firebase and Gemini responses, and a Chromium exercise of all seven feature screens with synthetic responses. The browser imported the sample through File Manager. The 90-day sample produced 89 model rows and 69 walk-forward predictions. It contains synthetic data generated with the project’s existing demo generator. The on-device forecast, what-if calculation, backtest, mood drivers, experiment analysis and nudge reward update were also exercised.
-
-The public deployment returned 401 to unauthenticated requests on all seven routes. Signed-in production generation, answer quality and end-to-end latency still need to be measured after deployment. Open the site with ?ai-check=1, sign in, and select Run live AI checks in Settings. The checks submit synthetic examples, including a Coach tool round-trip, and display each result and elapsed time. Provider availability, quotas and network conditions affect the result.
-
-### December 7, 2026 — Production outage follow-up
-
-The signed-in checks still passed only three of seven cloud features after the model switch. Production logs showed both Gemini models returning HTTP 503 for Capture and several primary attempts ending at the eight-second deadline. Changing model names alone did not resolve the outage.
-
-Codex added on-device operations for supported inputs. Local-only mode runs these immediately. In cloud mode the server marks exhausted transient failures, allowing the client to show a device result and pause normal cloud attempts for 30 seconds. Cloud diagnostics bypass this pause and report only cloud responses. The device checks run separately in local-only mode. Sign-in errors and provider safety stops do not trigger automatic recovery.
-
-Device results are labeled. Capture recognizes explicit quantities and opens its review screen. Insights and Report summarize logged days. Chat supports defined numeric queries and dates. Coach can read an overview or use the existing trained mood forecast. Note Themes counts words by distinct notes and the journaling card keeps its built-in question bank. Open-ended generation, nuanced interpretation and multilingual free-text understanding still depend on the cloud. Most device command patterns use English.
-
-The production build and 21 automated tests passed locally. A simulated provider outage also exercised the shared client and all seven device paths, including a Coach tool round-trip, and verified zero network requests in local-only mode. This patch still requires deployment and verification in the user's signed-in browser.
-
-### December 7, 2026 - Signed-in production verification
-
-All seven on-device checks passed on the deployed app. Each displayed 0.0 s at the timer's one-decimal precision. Four of seven live Gemini checks passed: AI Insights (7.8 s), Ask Your Data (6.8 s), Note Themes (1.4 s), and Journal Prompt (1.0 s). Capture, AI Coach, and Weekly Report returned unavailable in this run. The device checks verify the built-in features independently of Gemini availability.
